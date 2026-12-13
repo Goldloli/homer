@@ -130,7 +130,7 @@ wget https://github.com/homer-dashboard/homer/releases/latest/download/homer.zip
 unzip homer.zip -d homer
 cd homer
 cp assets/config.yml.dist assets/config.yml
-pnpx http-server # or python -m http.server 8010 or any web server.
+python3 -m http.server 8010 # or any web server
 ```
 
 ### Build manually
@@ -140,4 +140,4 @@ pnpm install
 pnpm build
 ```
 
-Then your dashboard is ready to use in the `/dist` directory.
+Then your dashboard is ready to use in the `/dist` directory: put it behind a web server, or check it locally with `pnpm preview`.

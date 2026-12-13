@@ -19,7 +19,7 @@
       },
       {
         "labels": {
-          "alertname": "HighMemoryUsage", 
+          "alertname": "HighMemoryUsage",
           "instance": "web-server-01:9090",
           "job": "node-exporter",
           "severity": "critical"
@@ -35,7 +35,7 @@
       {
         "labels": {
           "alertname": "DiskSpaceLow",
-          "instance": "db-server-01:9090", 
+          "instance": "db-server-01:9090",
           "job": "node-exporter",
           "severity": "warning",
           "device": "/dev/sda1"
@@ -68,7 +68,7 @@
         "labels": {
           "alertname": "DatabaseConnections",
           "instance": "db-server-01:5432",
-          "job": "postgres-exporter", 
+          "job": "postgres-exporter",
           "severity": "info"
         },
         "annotations": {

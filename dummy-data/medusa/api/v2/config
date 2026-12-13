@@ -11,7 +11,7 @@
         },
         {
           "title": "New indexer support added",
-          "date": "2024-01-12", 
+          "date": "2024-01-12",
           "content": "Support for additional torrent indexers",
           "read": false
         },
@@ -45,12 +45,7 @@
     "logs": {
       "numWarnings": 2,
       "numErrors": 1,
-      "loggingLevels": [
-        "DEBUG",
-        "INFO", 
-        "WARNING",
-        "ERROR"
-      ],
+      "loggingLevels": ["DEBUG", "INFO", "WARNING", "ERROR"],
       "currentLevel": "INFO"
     },
     "general": {

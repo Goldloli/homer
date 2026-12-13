@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "mock": "http-server dummy-data/ --cors",
+    "demo": "vite --mode demo",
     "build": "vite build",
     "preview": "vite preview --port 5050",
     "lint": "eslint . --fix --cache",
@@ -26,7 +26,6 @@
     "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-vue": "~10.13.0",
     "globals": "^17.15.0",
-    "http-server": "^14.1.1",
     "prettier": "^3.10.2",
     "sass-embedded": "^1.108.2",
     "vite": "^8.4.1",

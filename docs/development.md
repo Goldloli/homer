@@ -1,6 +1,6 @@
 # Development
 
-If you want to contribute to Homer, please read the [contributing guidelines](https://github.com/homer-dashboard/homer/blob/main/CONTRIBUTING.md) first. 
+If you want to contribute to Homer, please read the [contributing guidelines](https://github.com/homer-dashboard/homer/blob/main/CONTRIBUTING.md) first.
 
 ```sh
 pnpm install
@@ -10,7 +10,7 @@ pnpm dev
 ## Custom services
 
 Custom services are small VueJs component (see `src/components/services/`) that add little features to a classic, "static", dashboard item. It should be very simple.
-A dashboard can contain a lot of items, so performance is very important. 
+A dashboard can contain a lot of items, so performance is very important.
 
 The [`Generic`](https://github.com/homer-dashboard/homer/blob/main/src/components/services/Generic.vue) service provides a standard card layout. Each service should bind the `item` [property](https://vuejs.org/v2/guide/components-props.html) to the [`Generic`](https://github.com/homer-dashboard/homer/blob/main/src/components/services/Generic.vue) component, to display custom information.
 
@@ -27,6 +27,8 @@ Unless you need a different structure, extending the generic service and binding
 The `icon`, `subtitle`, `aside` and `badges` slots take richer content, each replacing its zone.
 
 A card should surface an API failure exactly once: through its status chip if it has one, otherwise with a `connectionBadge()`.
+
+Ship a sample of the card's API in [`dummy-data/`](https://github.com/homer-dashboard/homer/blob/main/dummy-data/README.md) and add the card to `dummy-data/demo.yml`; `pnpm demo` shows every card on that data.
 
 ### Keeping cards consistent
 

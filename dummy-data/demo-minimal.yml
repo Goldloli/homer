@@ -1,0 +1,28 @@
+---
+title: "Minimal"
+documentTitle: "Homer demo: minimal"
+header: false
+navbar: false
+footer: false
+theme: neon
+columns: "2"
+message: {}
+
+colors:
+  light:
+    link: "#b5422e"
+    card-background: "#fff7ed"
+  dark:
+    link: "#f08a5d"
+    card-background: "#2a1d17"
+
+services:
+  - items:
+      - name: "Back to the demo"
+        icon: "fas fa-arrow-left"
+        subtitle: "This page hides the header, navbar and footer"
+        url: "#"
+      - name: "Features page"
+        icon: "fas fa-list-check"
+        subtitle: "This page uses neon with custom colors"
+        url: "#features"

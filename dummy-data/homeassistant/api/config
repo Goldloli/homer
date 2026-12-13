@@ -1,7 +1,7 @@
 {
   "location_name": "Home",
   "latitude": 40.7128,
-  "longitude": -74.0060,
+  "longitude": -74.006,
   "elevation": 10,
   "unit_system": {
     "length": "km",
@@ -28,10 +28,7 @@
     "weather"
   ],
   "config_dir": "/config",
-  "allowlist_external_dirs": [
-    "/config",
-    "/share"
-  ],
+  "allowlist_external_dirs": ["/config", "/share"],
   "allowlist_external_urls": [],
   "version": "2024.1.5",
   "config_source": "storage",
