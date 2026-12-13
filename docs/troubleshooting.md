@@ -51,7 +51,7 @@ To resolve this, you can either:
 This should be a configuration issue.
 
 - Make sure the option `connectivityCheck` is set to `true` in configuration.
-- Check your proxy configuration, the expected behavior is to redirect user using a 302 to the login page when user is not authenticated.
+- Check your proxy configuration, the expected behavior is to redirect user using a 302 to the login page when user is not authenticated, or to answer with a 401 or 403.
 
 ## My configuration changes are not showing up
 

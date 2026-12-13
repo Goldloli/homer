@@ -40,7 +40,7 @@ footer: '<p>Created with <span class="has-text-danger">❤️</span> with <a hre
 
 columns: "3" # "auto" or number (must be a factor of 12: 1, 2, 3, 4, 6, 12)
 connectivityCheck: true # whether you want to display a message when the apps are not accessible anymore (VPN disconnected for example).
-                        # You should set it to true when using an authentication proxy, it also reloads the page when a redirection is detected when checking connectivity.
+                        # You should set it to true when using an authentication proxy, it also reloads the page when the check is redirected or answered with a 401 or 403.
 
 # Optional: Proxy / hosting option
 proxy:
@@ -207,10 +207,13 @@ Empty values (either in `config.yml` or the endpoint data) will hide the element
 
 ## Connectivity checks
 
-As a webapp (PWA) the dashboard can still be displayed when your homer server is offline.
-The connectivity checker periodically sends a HEAD request bypassing the PWA cache to the dashboard page to make sure it's still reachable.
+When Homer can't reach its server, or gets an error from it, it shows a "Network unreachable" message, so you know when your VPN or SSH tunnel is down. A dashboard that's already open stays visible below the message.
 
-It can be useful when you access your dashboard through a VPN or ssh tunnel for example, to know if your connection is up. It also helps when using an authentication proxy, it will reload the page if the authentication expires (when a redirect is send in response to the HEAD request).
+Each page's configuration is loaded from the server, so opening Homer, reloading it or switching page while the server is unreachable shows "Error loading configuration" instead. Served over HTTPS, Homer is cached in your browser as a PWA, so it opens without a connection, but its configuration isn't cached.
+
+Homer checks when it loads, when a configuration fails to load, when you come back to its tab, when your network drops or comes back, and when you click retry. While its tab is visible, it also checks every minute, or every 10 seconds while the server is unreachable. Each check sends a `HEAD` request to the dashboard page, bypassing the caches, and waits up to 10 seconds for an answer. Once the server answers again, the message goes away and the cards reload. If the configuration couldn't load, Homer loads it then.
+
+Behind an authentication proxy, Homer reloads the page when the check is redirected or answered with a `401` or `403`, so the proxy can ask you to log in again.
 
 ## Style Options
 

@@ -60,12 +60,13 @@
       <div v-cloak class="container">
         <ConnectivityChecker
           v-if="config.connectivityCheck"
-          @network-status-update="offline = $event"
+          ref="checker"
+          @network-status-update="onNetworkStatus"
         />
 
         <GetStarted v-if="configurationNeeded" />
 
-        <div v-if="!offline">
+        <div :key="dashboardKey">
           <!-- Optional messages -->
           <Message :item="config.message" />
 
@@ -143,6 +144,8 @@ export default {
       loaded: false,
       currentPage: null,
       builds: 0,
+      failed: false,
+      dashboardKey: 0,
       configNotFound: false,
       config: null,
       services: null,
@@ -176,6 +179,15 @@ export default {
         return this.config.hotkey.search;
       }
     },
+    onNetworkStatus: function (offline) {
+      const reconnected = this.offline && !offline;
+      this.offline = offline;
+      if (reconnected && this.failed) {
+        this.buildDashboard();
+      } else if (reconnected) {
+        this.dashboardKey++;
+      }
+    },
     buildDashboard: async function () {
       this.showMenu = false;
       const build = ++this.builds;
@@ -183,6 +195,7 @@ export default {
       const defaults = parse(defaultConfig);
       let config;
       let configNotFound = false;
+      let failed = false;
       try {
         const configs = [await this.getConfig()];
         if (page !== "default") {
@@ -194,12 +207,17 @@ export default {
         });
       } catch (error) {
         console.log(error);
+        failed = true;
         config = this.handleErrors("⚠️ Error loading configuration", error);
       }
       if (build !== this.builds) {
         return;
       }
       this.configNotFound = configNotFound;
+      this.failed = failed;
+      if (failed) {
+        this.$refs.checker?.checkOffline();
+      }
       this.currentPage = page;
       this.config = merge(defaults, config);
       this.services = this.config.services;
@@ -228,8 +246,11 @@ export default {
         throw Error(`externalConfig loops back to ${url}`);
       }
       const options = fetchOptions({ item, init: { cache: "no-cache" } });
+      const request = fetch(url, options).catch((error) => {
+        throw Error(`Couldn't reach ${url}`, { cause: error });
+      });
 
-      return fetch(url, options).then((response) => {
+      return request.then((response) => {
         if (!chain.length && (response.status == 404 || response.redirected)) {
           return null;
         }

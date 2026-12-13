@@ -470,7 +470,7 @@
     },
     "connectivityCheck": {
       "type": "boolean",
-      "description": "# whether you want to display a message when the apps are not accessible anymore (VPN disconnected for example). You should set it to true when using an authentication proxy, it also reloads the page when a redirection is detected when checking connectivity."
+      "description": "# whether you want to display a message when the apps are not accessible anymore (VPN disconnected for example). You should set it to true when using an authentication proxy, it also reloads the page when the check is redirected or answered with a 401 or 403."
     },
     "proxy": {
       "$ref": "#/definitions/Proxy",
