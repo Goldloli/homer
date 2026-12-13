@@ -10,6 +10,8 @@ pnpm demo
 
 This starts the development server with `demo.yml` as the configuration. Its navbar links to two more pages: `#features` (`demo-features.yml`, which loads `external/features.yml`) covers every option outside the smart cards, and `#minimal` (`demo-minimal.yml`) hides the header, navbar and footer.
 
+`pnpm test:e2e` builds the app, then opens the three pages in headless Chromium and checks what they show.
+
 ## How to add a new services sample
 
 - create a lowercase directory for your service (`AdGuardHome.vue` → `adguardhome/`), and any sub-folder existing in the service api path.

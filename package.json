@@ -9,7 +9,9 @@
     "build": "vite build",
     "preview": "vite preview --port 5050",
     "lint": "eslint . --fix --cache",
-    "test": "vitest run",
+    "test": "pnpm test:unit && pnpm test:e2e",
+    "test:unit": "vitest run --project unit",
+    "test:e2e": "pnpm build && playwright-core install chromium-headless-shell && vitest run --project e2e",
     "format": "prettier --write --experimental-cli src/"
   },
   "dependencies": {
@@ -29,6 +31,7 @@
     "eslint-plugin-vue": "~10.13.0",
     "globals": "^17.15.0",
     "jsdom": "^31.0.1",
+    "playwright-core": "^1.65.2",
     "prettier": "^3.10.2",
     "sass-embedded": "^1.108.2",
     "vite": "^8.4.1",

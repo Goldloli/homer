@@ -15,7 +15,7 @@ const DEMO_DIR = fileURLToPath(new URL("./dummy-data/", import.meta.url));
 
 function demoConfigFile(mode, pathname) {
   const page =
-    mode === "demo" && pathname?.match(/^\/assets\/([\w-]+)\.yml$/)?.[1];
+    mode === "demo" && pathname?.match(/\/assets\/([\w-]+)\.yml$/)?.[1];
   if (!page) return null;
   const file = `${DEMO_DIR}${page === "config" ? "demo" : `demo-${page}`}.yml`;
   return fs.existsSync(file) ? file : null;
@@ -121,10 +121,27 @@ export default defineConfig(({ mode }) => ({
     },
   },
   test: {
-    environment: "jsdom",
-    include: ["tests/**/*.test.js"],
-    setupFiles: ["tests/setup.js"],
-    restoreMocks: true,
-    unstubGlobals: true,
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "unit",
+          environment: "jsdom",
+          include: ["tests/**/*.test.js"],
+          exclude: ["tests/e2e/**"],
+          setupFiles: ["tests/setup.js"],
+          restoreMocks: true,
+          unstubGlobals: true,
+        },
+      },
+      {
+        test: {
+          name: "e2e",
+          environment: "node",
+          include: ["tests/e2e/**/*.test.js"],
+          hookTimeout: 30000,
+        },
+      },
+    ],
   },
 }));
