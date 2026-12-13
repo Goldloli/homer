@@ -17,3 +17,5 @@ Fixes # (issue)
 - [ ] I have tested my code for new features & regressions on both mobile & desktop devices, using the latest version of major browsers.
 - [ ] I have made corresponding changes to the documentation (`README.md`).
 - [ ] I've checked my modifications for any breaking changes, especially in the `config.yml` file
+- [ ] `pnpm lint`, `pnpm test` and `pnpm build` pass
+- [ ] A new smart card ships a sample in `dummy-data/` and an entry in `dummy-data/demo.yml`
