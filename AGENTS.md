@@ -6,7 +6,7 @@ This file provides guidance to AI Agents when working with code in this reposito
 
 ```bash
 pnpm install      # Install dependencies (PNPM enforced via packageManager)
-pnpm dev          # Start development server on http://localhost:3000
+pnpm dev          # Start development server on http://localhost:5173
 pnpm mock         # Start mock API server for testing service integrations
 pnpm build        # Build for production
 pnpm preview      # Preview production build
@@ -62,7 +62,7 @@ The mixin still accepts `checkInterval`, `downloadInterval`, `rateInterval`, `to
 
 ### Build System Details
 
-- **Vite 7**: Modern build tool with Vue plugin
+- **Vite 8**: Modern build tool with Vue plugin
 - **PWA**: Auto-updating service worker via `vite-plugin-pwa`
 - **SCSS**: Bulma framework with modular component styling
 - **Docker**: Multi-stage build (Node.js → Alpine + Lighttpd)

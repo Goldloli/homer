@@ -7,6 +7,11 @@
 import { defineAsyncComponent } from "vue";
 import errorComponent from "./services/_error.vue";
 const defaultService = "Generic";
+const services = import.meta.glob([
+  "./services/*.vue",
+  "!./services/Generic.vue",
+  "!./services/_error.vue",
+]);
 
 export default {
   name: "Service",
@@ -20,7 +25,11 @@ export default {
     },
     component() {
       return defineAsyncComponent({
-        loader: () => import(`./services/${this.item.type}.vue`),
+        loader: async () => {
+          const load = services[`./services/${this.item.type}.vue`];
+          if (!load) throw Error(`Unknown service type: ${this.item.type}`);
+          return load();
+        },
         errorComponent: errorComponent,
         timeout: 3000,
       });

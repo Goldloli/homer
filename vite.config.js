@@ -7,7 +7,9 @@ import process from "process";
 import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
 
-import { version } from "./package.json";
+import pkg from "./package.json" with { type: "json" };
+
+const { version } = pkg;
 
 function writeVersionPlugin() {
   return {

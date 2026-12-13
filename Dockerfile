@@ -1,10 +1,13 @@
 # build stage
-FROM --platform=$BUILDPLATFORM node:24-alpine3.23 AS build-stage
+FROM --platform=$BUILDPLATFORM ghcr.io/pnpm/pnpm:12.26.0-alpine AS pnpm
+
+FROM --platform=$BUILDPLATFORM node:26-alpine3.25 AS build-stage
 
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
 
-RUN corepack enable && corepack use pnpm@10
+COPY --from=pnpm /opt/pnpm /opt/pnpm
+RUN for bin in pnpm pn pnpx pnx; do ln -s "/opt/pnpm/$bin" "/usr/local/bin/$bin"; done
 
 WORKDIR /app
 
@@ -15,7 +18,7 @@ COPY . .
 RUN pnpm build
 
 # production stage
-FROM alpine:3.23
+FROM alpine:3.25
 
 ARG VERSION_TAG=latest
 

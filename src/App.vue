@@ -247,7 +247,7 @@ export default {
                 `externalConfig ${url} returned a web page, likely a login page`,
               );
             }
-            return parse(body, { merge: true });
+            return parse(body, { merge: true, maxAliasCount: 1000 });
           })
           .then(function (config) {
             if (
