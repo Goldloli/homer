@@ -12,7 +12,7 @@
     "test": "pnpm test:unit && pnpm test:e2e",
     "test:unit": "vitest run --project unit",
     "test:e2e": "pnpm build && playwright-core install chromium-headless-shell && vitest run --project e2e",
-    "format": "prettier --write --experimental-cli src/"
+    "format": "prettier --write ."
   },
   "dependencies": {
     "@fortawesome/fontawesome-free": "^7.3.1",

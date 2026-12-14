@@ -7,7 +7,7 @@ copied into the config file.
 > [!NOTE]  
 > On docker installations, the sample configuration is automatically installed when no configuration is found **if**
 > the configuration directory is writable to the docker user. If no configuration has been installed, check your
-> container logs and your mounted configuration directory ownership & permissions  
+> container logs and your mounted configuration directory ownership & permissions
 
 ```yaml
 ---
@@ -44,7 +44,7 @@ connectivityCheck: true # whether you want to display a message when the apps ar
 
 # Optional: Proxy / hosting option
 proxy:
-  useCredentials: false # send cookies & authorization headers when fetching service specific data. Set to `true` if you use an authentication proxy. Can be overrided on service level. 
+  useCredentials: false # send cookies & authorization headers when fetching service specific data. Set to `true` if you use an authentication proxy. Can be overrided on service level.
   headers: # send custom headers when fetching service specific data. Can also be set on a service level.
     Test: "Example"
     Test1: "Example1"
@@ -151,7 +151,7 @@ services:
     icon: "fas fa-code-branch"
     # A path to an image can also be provided. Note that icon take precedence if both icon and logo are set.
     # logo: "path/to/logo"
-    # class: "highlight-purple" # Optional css class to add on the service group. 
+    # class: "highlight-purple" # Optional css class to add on the service group.
     items:
       - name: "Awesome app"
         logo: "assets/tools/sample.png"

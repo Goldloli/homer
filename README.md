@@ -110,16 +110,16 @@ services:
 **Environment variables:**
 
 - **`INIT_ASSETS`** (default: `1`)
-Install example configuration file & assets (favicons, ...) to help you get started.
+  Install example configuration file & assets (favicons, ...) to help you get started.
 
 - **`SUBFOLDER`** (default: `null`)
-If you would like to host Homer in a subfolder, (ex: *<http://my-domain/homer>*), set this to the subfolder path (ex `/homer`).
+  If you would like to host Homer in a subfolder, (ex: _<http://my-domain/homer>_), set this to the subfolder path (ex `/homer`).
 
 - **`PORT`** (default: `8080`)
-If you would like to change internal port of Homer from default `8080` to your port choice.
+  If you would like to change internal port of Homer from default `8080` to your port choice.
 
 - **`IPV6_DISABLE`** (default: 0)
-Set to `1` to disable listening on IPv6.
+  Set to `1` to disable listening on IPv6.
 
 ### Using the release tarball (prebuilt, ready to use)
 

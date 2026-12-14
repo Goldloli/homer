@@ -1,6 +1,6 @@
 # Kubernetes Installation
 
-We have different solution to install Homer on Kubernetes Cluster, each solution responds to a specific need. 
+We have different solution to install Homer on Kubernetes Cluster, each solution responds to a specific need.
 
 ## Table of Contents
 
@@ -57,17 +57,15 @@ helm install homer bananaops/homer-k8s -f values.yaml
 
 ## Controller Annotations
 
-To deploy Homer in Kubernetes with controller to check ingress annotation and modify homer configuration 
+To deploy Homer in Kubernetes with controller to check ingress annotation and modify homer configuration
 
 Thanks to [@paulfantom](https://github.com/paulfantom) [homer-reloader](https://github.com/paulfantom/homer-reloader/tree/main/):
-
 
 ## Operator
 
 To deploy many Homer in Kubernetes with [Custom Resources Definition](https://kubernetes.io/docs/concepts/extend-kubernetes/api-extension/custom-resources/)
 
 Thanks to [@rajsinghtech](https://github.com/rajsinghtech) [homer-operator](https://github.com/rajsinghtech/homer-operator/tree/main/):
-
 
 ### Installation
 

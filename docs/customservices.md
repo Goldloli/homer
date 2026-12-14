@@ -8,7 +8,7 @@ Each service integration has different requirements and may need additional conf
 > Your `config.yml` file is exposed at `/assets/config.yml` via HTTP. Any sensitive information (like API keys)
 > in this file is visible to anyone who can access your Homer instance. Only include API keys if your Homer
 > instance is protected by authentication or access controls **or use a proxy like [`CORSair`](https://github.com/bastienwirtz/corsair)
->  to inject your credentials safely**, using environment variable on the server side.
+> to inject your credentials safely**, using environment variable on the server side.
 
 Available services are located in `src/components/`:
 
@@ -86,7 +86,7 @@ Available services are located in `src/components/`:
 - name: "My Service"
   type: "<type>"
   logo: "assets/tools/sample.png" # Optional
-  url: https://my-service.url # Optional: Card link and API base url unless 'endpoint' is provided (see below) 
+  url: https://my-service.url # Optional: Card link and API base url unless 'endpoint' is provided (see below)
   endpoint: https://my-service-api.url # Optional: alternative base URL used to fetch service data when necessary.
   useCredentials: false # Optional: Override global proxy.useCredentials configuration.
   headers: # Optional: Per-item headers, layered over (and overriding) proxy.headers. A card setting the same header wins over both.
@@ -119,8 +119,8 @@ Displays AdGuard Home protection status and blocked query statistics.
 
 > **Note**: If AdGuard Home’s web user is password-protected, you must pass Authorization HTTP header along with all requests. It can be done using a proxy or adding the following to the item configuration:
 >
-> ```yaml  
-> headers:  
+> ```yaml
+> headers:
 >   Authorization: "Basic <base64-encoded for username:password>"
 > ```
 
@@ -220,7 +220,7 @@ Jellyfin 12 disables legacy authorization on upgrade, which stops the `X-Emby-To
 Displays unread article count and total subscriptions from your FreshRSS server.
 
 ```yaml
-- name: "FreshRSS"  
+- name: "FreshRSS"
   type: "FreshRSS"
   url: https://my-service.url
   username: "<---your-username--->"
@@ -333,10 +333,12 @@ Displays Home Assistant instance status, version, location, and entity count.
 ```
 
 **API Token**: Create a long-lived access token in Home Assistant:
+
 1. Go to **Profile > Security > Long-lived access tokens**
 2. Click **Create Token**
 
 **CORS Configuration**: Edit Home Assistant `configuration.yml` and add Homer's IP:
+
 ```yaml
 http:
   cors_allowed_origins:
@@ -403,7 +405,7 @@ Two lines are needed in the `config.yml`:
 
 The url must be the root url of Lidarr, Prowlarr, Readarr, Radarr or Sonarr application.
 
-**API Key**:  The Lidarr, Prowlarr, Readarr, Radarr or Sonarr API key can be found in `Settings` > `General`. It is needed to access the API.
+**API Key**: The Lidarr, Prowlarr, Readarr, Radarr or Sonarr API key can be found in `Settings` > `General`. It is needed to access the API.
 
 > [!IMPORTANT]  
 > **Radarr API V3 support**: If you are using an older version of Radarr or Sonarr which don't support the new V3 api endpoints, add the following line to your service config `"legacyApi: true"`
@@ -636,7 +638,7 @@ The following configuration is available for the OpenWeatherMap service:
   locationId: "2759794" # Optional: Specify OpenWeatherMap city ID for better accuracy
   units: "metric" # units to display temperature. Can be one of: metric, imperial, kelvin. Defaults to kelvin.
   background: "square" # choose which type of background you want behind the image. Can be one of: square, circle, none. Defaults to none.
-  
+
 ```
 
 **Remarks:**
@@ -767,7 +769,7 @@ Displays container counts (running/dead/misc), version, and online status from y
 
 ## Proxmox
 
-Displays status information of a Proxmox node (VMs running and disk, memory and cpu used). 
+Displays status information of a Proxmox node (VMs running and disk, memory and cpu used).
 
 ```yaml
 - name: "Proxmox - Node"
@@ -790,7 +792,7 @@ Displays status information of a Proxmox node (VMs running and disk, memory and 
 The API Token (or the user assigned to that token if not separated permissions is checked) are this:
 
 | Path                | Permission | Comments                                                          |
-|---------------------|------------|-------------------------------------------------------------------|
+| ------------------- | ---------- | ----------------------------------------------------------------- |
 | /nodes/\<your-node> | Sys.Audit  |                                                                   |
 | /vms/\<id-vm>       | VM.Audit   | You need to have this permission on any VM you want to be counted |
 
@@ -836,7 +838,7 @@ for setting up rTorrent.
 
 ## SABnzbd
 
-Displays the number of currently active downloads on your SABnzbd instance. 
+Displays the number of currently active downloads on your SABnzbd instance.
 
 ```yaml
 - name: "SABnzbd"
@@ -960,7 +962,7 @@ Displays the Traefik version and online status, with badges counting routers, se
 
 ## Transmission
 
-Displays the global upload and download rates, as well as the number of active torrents from your Transmission daemon. 
+Displays the global upload and download rates, as well as the number of active torrents from your Transmission daemon.
 The service communicates with the Transmission RPC interface which needs to be accessible from the browser.
 
 ```yaml
@@ -1064,4 +1066,3 @@ Display info about the number of container running and the number for which an u
   subtitle: "Docker image update notifier"
   hide: [] # Optional: badges to hide: "running", "update", "serverError".
 ```
-

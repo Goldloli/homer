@@ -105,25 +105,15 @@
       "additionalProperties": false,
       "properties": {
         "layout": {
-          "enum": [
-            "columns",
-            "list"
-          ],
+          "enum": ["columns", "list"],
           "description": "Layout of the dashboard, either 'columns' or 'list'"
         },
         "colorTheme": {
-          "enum": [
-            "auto",
-            "light",
-            "dark"
-          ],
+          "enum": ["auto", "light", "dark"],
           "description": "One of 'auto', 'light', or 'dark'"
         },
         "iconWidth": {
-          "enum": [
-            "auto",
-            "fixed"
-          ],
+          "enum": ["auto", "fixed"],
           "description": "Icon width, either 'auto' (default, each icon keeps its natural width) or 'fixed' (the Font Awesome 7 look, every icon gets the same width)"
         }
       },
@@ -138,9 +128,7 @@
           "description": "hotkey for search, e.g. Shift"
         }
       },
-      "required": [
-        "search"
-      ]
+      "required": ["search"]
     },
     "Link": {
       "type": "object",
@@ -163,9 +151,7 @@
           "description": "html tag target attribute like _blank for a new page"
         }
       },
-      "required": [
-        "url"
-      ],
+      "required": ["url"],
       "title": "Link"
     },
     "Message": {
@@ -268,9 +254,7 @@
           }
         }
       },
-      "required": [
-        "items"
-      ],
+      "required": ["items"],
       "title": "Service"
     },
     "Item": {
@@ -387,9 +371,7 @@
           "description": "Optional background color for the pill"
         }
       },
-      "required": [
-        "url"
-      ],
+      "required": ["url"],
       "title": "QuickLink"
     }
   },

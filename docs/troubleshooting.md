@@ -2,7 +2,7 @@
 
 ## My docker container refuse to start / is stuck at restarting
 
-You might be facing a permission issue. First of all, check your container logs (adjust the container name if necessary): 
+You might be facing a permission issue. First of all, check your container logs (adjust the container name if necessary):
 
 ```sh
 $ docker logs homer

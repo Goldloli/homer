@@ -11,11 +11,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - 
-        name: Checkout
+      - name: Checkout
         uses: actions/checkout@v7
-      -
-        name: Read release notes from the tag
+      - name: Read release notes from the tag
         env:
           TAG: ${{ github.ref_name }}
         run: |
@@ -26,26 +24,21 @@ jobs:
               printf '%s\n' "$notes" > "${RUNNER_TEMP}/release-notes.md"
             fi
           fi
-      - 
-        name: pnpm setup
+      - name: pnpm setup
         uses: pnpm/action-setup@v6
-      - 
-        name: Node.js setup
+      - name: Node.js setup
         uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
-          cache: 'pnpm'
-      - 
-        name: Build project
+          cache: "pnpm"
+      - name: Build project
         run: |
           pnpm install --frozen-lockfile
           pnpm build
-      - 
-        name: Create artifact
+      - name: Create artifact
         working-directory: "dist"
         run: zip -r ../homer.zip ./*
-      - 
-        name: Create Release
+      - name: Create Release
         id: create_release
         uses: softprops/action-gh-release@v3
         with:

@@ -15,6 +15,7 @@ A clear and concise description of what you expected to happen.
 
 **Logs & errors**
 Please include any usefull information:
+
 - Errors in your browser console (`ctrl+shift+i` or `F12`)
 - If applicable, your docker container logs.
 
@@ -23,6 +24,7 @@ If applicable, add screenshots to help explain your problem.
 
 **Configuration**
 If applicable, copy related homer yaml configuration here.
+
 ```yml
 
 ```

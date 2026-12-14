@@ -5,30 +5,25 @@ name: Integration
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
+    branches: [main]
 
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-    - 
-      name: Checkout
-      uses: actions/checkout@v7
-    - 
-      name: pnpm setup
-      uses: pnpm/action-setup@v6
-    - 
-      name: Node.js setup
-      uses: actions/setup-node@v7
-      with:
-        node-version-file: .nvmrc
-        cache: 'pnpm'
-    - 
-      name: install dependencies
-      run: pnpm install --frozen-lockfile
-    - 
-      name: Check code style & potentential issues
-      run: pnpm lint
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: pnpm setup
+        uses: pnpm/action-setup@v6
+      - name: Node.js setup
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: "pnpm"
+      - name: install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Check code style & potentential issues
+        run: pnpm lint
