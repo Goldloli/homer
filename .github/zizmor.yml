@@ -1,0 +1,6 @@
+rules:
+  superfluous-actions:
+    # release.yml creates the release with softprops/action-gh-release, which `gh release create` could replace.
+    # Remove once the release process is reworked.
+    ignore:
+      - release.yml
