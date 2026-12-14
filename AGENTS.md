@@ -11,6 +11,7 @@ pnpm demo         # Start development server with every smart card on dummy-data
 pnpm build        # Build for production
 pnpm preview      # Preview production build
 pnpm lint         # Run ESLint with auto-fix
+pnpm format       # Format every file with Prettier
 pnpm test         # Run all tests: test:unit, then test:e2e
 pnpm test:unit    # Run the unit and card tests (Vitest)
 pnpm test:e2e     # Build, then check the demo pages in headless Chromium (downloaded on first run)
@@ -110,6 +111,7 @@ When creating mock data for service components testing:
 - Use `pnpm demo` to see every smart card on dummy data
 - Tests live in `tests/`, at the path of the file they cover (`src/utils/format.js` → `tests/utils/format.test.js`); `tests/setup.js` unmounts mounted components after each test, and `tests/components/services/cards.test.js` loads every card in `dummy-data/demo.yml` on its sample
 - `tests/e2e/demo.test.js` checks what the demo pages show in a real browser; an option added to a demo page gets a check there
+- CI runs ESLint with no warnings allowed, `prettier --check .` and `pnpm test` on every pull request
 - Configuration changes require restart in development mode
 - New service components should follow the Generic component slot pattern
 - Themes use CSS custom properties for dynamic color switching
