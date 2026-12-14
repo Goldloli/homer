@@ -1,7 +1,7 @@
 # build stage
-FROM --platform=$BUILDPLATFORM ghcr.io/pnpm/pnpm:12.26.0-alpine AS pnpm
+FROM --platform=$BUILDPLATFORM ghcr.io/pnpm/pnpm:12-alpine@sha256:8d85b4dffb4b325c009f4819ab10ac24b240d8bef894e54acc07351ecf926a85 AS pnpm
 
-FROM --platform=$BUILDPLATFORM node:26-alpine3.25 AS build-stage
+FROM --platform=$BUILDPLATFORM node:26-alpine3.25@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e AS build-stage
 
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
@@ -18,7 +18,7 @@ COPY . .
 RUN pnpm build
 
 # production stage
-FROM alpine:3.25
+FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
 
 ARG VERSION_TAG=latest
 
