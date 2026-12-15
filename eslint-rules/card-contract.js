@@ -134,7 +134,7 @@ function readMarker(context) {
   }
 
   const loc = context.sourceCode.getLocFromIndex(match.index);
-  const [named, reason] = match[1].replace(/(-->|\*\/)\s*$/, "").split("--");
+  const [named, reason] = match[1].replace(/(--!?>|\*\/)\s*$/, "").split("--");
   const problems = [];
 
   if (!reason?.trim()) {
