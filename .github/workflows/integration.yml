@@ -13,6 +13,7 @@ concurrency:
 
 jobs:
   version:
+    name: Version
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -25,6 +26,7 @@ jobs:
         run: node scripts/release-version.js
 
   lint:
+    name: Lint
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -36,6 +38,7 @@ jobs:
         run: pnpm exec prettier --check .
 
   unit:
+    name: Unit
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -45,6 +48,7 @@ jobs:
         run: pnpm test:unit
 
   e2e:
+    name: E2E
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -54,6 +58,7 @@ jobs:
         run: pnpm test:e2e
 
   workflows:
+    name: Workflows
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

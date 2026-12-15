@@ -12,11 +12,13 @@ concurrency:
 
 jobs:
   ci:
+    name: CI
     uses: $/.github/workflows/integration.yml
     permissions:
       contents: read
 
   version:
+    name: Version
     if: github.repository == 'homer-dashboard/homer' || vars.RELEASE_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -35,6 +37,7 @@ jobs:
         run: node scripts/release-version.js
 
   assets:
+    name: Assets
     needs: [ci, version]
     if: needs.version.outputs.release == 'true'
     runs-on: ubuntu-latest
@@ -64,6 +67,7 @@ jobs:
           if-no-files-found: error
 
   image:
+    name: Image
     needs: [ci, version, assets]
     if: needs.version.outputs.release == 'true'
     runs-on: ubuntu-latest
@@ -163,6 +167,7 @@ jobs:
           if-no-files-found: error
 
   publish:
+    name: Publish
     needs: [version, assets, image]
     runs-on: ubuntu-latest
     timeout-minutes: 20
