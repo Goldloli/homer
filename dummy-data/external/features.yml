@@ -73,7 +73,7 @@ services:
       - name: "Copy to clipboard"
         type: "CopyToClipboard"
         icon: "fas fa-copy"
-        clipboard: "docker run -d -p 8080:8080 b4bz/homer"
+        clipboard: "docker run -d -p 8080:8080 homerdashboard/homer"
       - name: "Theme chooser"
         type: "ThemeChooser"
         icon: "fas fa-swatchbook"

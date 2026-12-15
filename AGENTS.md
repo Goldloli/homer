@@ -114,6 +114,7 @@ When creating mock data for service components testing:
 - CI checks every pull request with ESLint (no warnings allowed), `prettier --check .` and `pnpm test`
 - actionlint and zizmor audit the workflows
 - CodeQL scans the code weekly and on every pull request
+- Merging a version bump in `package.json` releases it (see `CONTRIBUTING.md`)
 - Configuration changes require restart in development mode
 - New service components should follow the Generic component slot pattern
 - Themes use CSS custom properties for dynamic color switching

@@ -51,4 +51,15 @@ The general process to submit a contribution is as follow:
 4. Run `pnpm format`, `pnpm lint` and `pnpm test`
 5. Make sure to fill the [pull request description](https://github.com/homer-dashboard/homer/blob/main/.github/PULL_REQUEST_TEMPLATE.md) properly.
 
+### Releasing
+
+Merging a pull request that changes `version` in `package.json` releases it:
+
+1. Set `version` to `YY.M.N`: the year, the month, then the release of that month from 1 (e.g. `26.12.2`).
+2. Optionally, add notes in `.github/release-notes/v<version>.md`. They go above the notes GitHub generates.
+3. Check the `version` summary of the pull request's CI run. It says "Merging this pull request releases v<version>", and whether your notes were found.
+4. Merge, then approve the release: on its run, Review deployments → `release` → Approve and deploy. The release workflow then publishes the GitHub release, then the images on GHCR and Docker Hub.
+
+If a job fails, fix the cause and use "Re-run failed jobs" on the run.
+
 ### Happy coding :metal:

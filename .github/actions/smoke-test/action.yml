@@ -1,0 +1,94 @@
+name: Smoke test
+description: Runs a Homer image and checks that it serves the site as uid 1000, with nothing but the site in it
+
+inputs:
+  image:
+    description: The image to run
+    required: true
+  platform:
+    description: The platform to run it on
+    default: linux/amd64
+  zip:
+    description: A release zip whose files the image must hold, byte for byte
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Start the container
+      shell: bash
+      env:
+        IMAGE: ${{ inputs.image }}
+        PLATFORM: ${{ inputs.platform }}
+      run: docker run --detach --name homer-smoke --platform "$PLATFORM" --publish 127.0.0.1:8080:8080 "$IMAGE"
+
+    - name: Wait until it's healthy
+      shell: bash
+      run: |
+        if ! timeout 60 bash -c 'until [ "$(docker inspect --format "{{.State.Health.Status}}" homer-smoke)" = healthy ]; do sleep 1; done'; then
+          echo "::error title=Smoke test::The container is $(docker inspect --format '{{.State.Health.Status}}' homer-smoke), not healthy"
+          exit 1
+        fi
+
+    - name: Check the site and the default config
+      shell: bash
+      run: |
+        curl --fail --silent --show-error --output /dev/null http://127.0.0.1:8080/
+        curl --fail --silent --show-error --output /dev/null http://127.0.0.1:8080/assets/config.yml
+
+    - name: Check the version
+      shell: bash
+      run: |
+        served=$(curl --fail --silent --show-error http://127.0.0.1:8080/VERSION)
+        expected=$(jq -r .version package.json)
+        if [ "$served" != "$expected" ]; then
+          echo "::error title=Smoke test::/VERSION is $served, package.json says $expected"
+          exit 1
+        fi
+
+    - name: Check the user
+      shell: bash
+      run: |
+        uid=$(docker exec homer-smoke id -u)
+        if [ "$uid" != 1000 ]; then
+          echo "::error title=Smoke test::The container runs as uid $uid, not 1000"
+          exit 1
+        fi
+
+    - name: Check for build tools
+      shell: bash
+      run: |
+        found=$(docker exec homer-smoke sh -c 'command -v node npm pnpm; ls -d /app 2>/dev/null; find / -xdev -name node_modules 2>/dev/null' || true)
+        if [ -n "$found" ]; then
+          echo "::error title=Smoke test::The image holds build tools: $found"
+          exit 1
+        fi
+
+    - name: Compare the site with the release zip
+      if: inputs.zip != ''
+      shell: bash
+      env:
+        IMAGE: ${{ inputs.image }}
+        PLATFORM: ${{ inputs.platform }}
+        ZIP: ${{ inputs.zip }}
+      run: |
+        dir=$(mktemp -d)
+        unzip -q "$ZIP" -d "$dir/zip"
+        snapshot=$(docker create --platform "$PLATFORM" "$IMAGE")
+        docker cp --quiet "$snapshot:/www" "$dir/www"
+        docker rm "$snapshot" >/dev/null
+        sums() { (cd "$1" && find . -type f -not -path './default-assets/*' -print0 | sort -z | xargs -0 sha256sum); }
+        if ! diff <(sums "$dir/zip") <(sums "$dir/www") || ! diff <(sums "$dir/zip/assets") <(sums "$dir/www/default-assets"); then
+          echo "::error title=Smoke test::The site in the image differs from the release zip"
+          exit 1
+        fi
+
+    - name: Show the container's logs
+      if: failure()
+      shell: bash
+      run: docker logs homer-smoke
+
+    - name: Remove the container
+      if: always()
+      shell: bash
+      run: docker rm --force homer-smoke

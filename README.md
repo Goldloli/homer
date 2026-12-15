@@ -32,7 +32,7 @@
  <strong>
   <a href="https://homer-demo.netlify.app">Demo</a>
   •
-  <a href="https://hub.docker.com/r/b4bz/homer">Docker Hub</a>
+  <a href="https://hub.docker.com/r/homerdashboard/homer">Docker Hub</a>
   •
   <a href="#get-started">Get started</a>
  </strong>
@@ -75,6 +75,8 @@ It's meant to be served by an HTTP server, **it will not work if you open the in
 
 The configuration directory is bind mounted to make your dashboard easy to maintain.
 
+`b4bz/homer` and `ghcr.io/homer-dashboard/homer` are the same image as `homerdashboard/homer`.
+
 **Start the container with `docker run`**
 
 ```sh
@@ -84,7 +86,7 @@ docker run -d \
   -p 8080:8080 \
   --mount type=bind,source="/path/to/config/dir",target=/www/assets \
   --restart=unless-stopped \
-  b4bz/homer:latest
+  homerdashboard/homer:latest
 ```
 
 > [!NOTE]  
@@ -95,7 +97,7 @@ docker run -d \
 ```yaml
 services:
   homer:
-    image: b4bz/homer
+    image: homerdashboard/homer
     container_name: homer
     volumes:
       - /path/to/config/dir:/www/assets # Make sure your local config directory exists

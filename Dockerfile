@@ -3,9 +3,6 @@ FROM --platform=$BUILDPLATFORM ghcr.io/pnpm/pnpm:12-alpine@sha256:8d85b4dffb4b32
 
 FROM --platform=$BUILDPLATFORM node:26-alpine3.25@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e AS build-stage
 
-ENV PNPM_HOME="/pnpm"
-ENV PATH="$PNPM_HOME:$PATH"
-
 COPY --from=pnpm /opt/pnpm /opt/pnpm
 RUN for bin in pnpm pn pnpx pnx; do ln -s "/opt/pnpm/$bin" "/usr/local/bin/$bin"; done
 
@@ -20,19 +17,6 @@ RUN pnpm build
 # production stage
 FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
 
-ARG VERSION_TAG=latest
-
-LABEL \
-    org.label-schema.schema-version="1.0" \
-    org.label-schema.version="$VERSION_TAG" \
-    org.opencontainers.image.title="Homer Image" \
-    org.opencontainers.image.description="A dead simple static Home-Page for your server to keep your services on hand, from a simple yaml configuration file." \
-    org.opencontainers.image.ref.name="b4bz/homer:${VERSION_TAG}" \
-    org.opencontainers.image.version="$VERSION_TAG" \
-    org.opencontainers.image.licenses="Apache-2.0 license" \
-    org.opencontainers.image.source="https://github.com/homer-dashboard/homer" \
-    org.opencontainers.image.url="https://hub.docker.com/r/b4bz/homer"
-
 ENV GID=1000 \
     UID=1000 \
     PORT=8080 \
@@ -41,7 +25,7 @@ ENV GID=1000 \
     IPV6_DISABLE=0
 
 RUN addgroup -S lighttpd -g ${GID} && adduser -D -S -u ${UID} lighttpd lighttpd && \
-    apk add -U --no-cache tzdata lighttpd
+    apk add --no-cache tzdata lighttpd
 
 WORKDIR /www
 
@@ -59,3 +43,14 @@ HEALTHCHECK --start-period=10s --start-interval=1s --interval=30s --timeout=5s -
 EXPOSE ${PORT}
 
 ENTRYPOINT ["/bin/sh", "/entrypoint.sh"]
+
+ARG VERSION_TAG=latest
+ARG REPOSITORY=homer-dashboard/homer
+
+LABEL \
+    org.opencontainers.image.title="Homer Image" \
+    org.opencontainers.image.description="A dead simple static Home-Page for your server to keep your services on hand, from a simple yaml configuration file." \
+    org.opencontainers.image.version="$VERSION_TAG" \
+    org.opencontainers.image.licenses="Apache-2.0" \
+    org.opencontainers.image.source="https://github.com/$REPOSITORY" \
+    org.opencontainers.image.url="https://github.com/$REPOSITORY"
