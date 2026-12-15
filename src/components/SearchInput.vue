@@ -44,6 +44,8 @@ export default {
     if (search) {
       this.$refs.search.value = search;
       this.search(search);
+    }
+    if (search !== null) {
       this.focus();
     }
   },

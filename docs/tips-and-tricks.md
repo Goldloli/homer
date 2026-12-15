@@ -29,6 +29,15 @@ The Firefox extension loads Homer in an iframe on your new tab page, meaning you
   target: '_top'
 ```
 
+## Open Homer ready to search
+
+Add `?search` to Homer's address, in a bookmark for example, to open it with the search bar focused so you can start typing right away. `?search=term` also searches for `term`.
+
+```text
+https://homer.example/?search
+https://homer.example/?search=git
+```
+
 ## YAML Anchors
 
 #### `by @JamiePhonic`
