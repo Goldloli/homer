@@ -1,0 +1,5 @@
+---
+externalConfig:
+  url: "/dummy-data/external/features.yml"
+  headers:
+    X-Demo: "external-config"

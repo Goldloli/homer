@@ -1,8 +1,5 @@
 <template>
-  <a
-    class="navbar-item is-inline-block-mobile"
-    @click.prevent="toggleSetting()"
-  >
+  <a class="navbar-item" @click.prevent="toggleSetting()">
     <span><i :class="['fas', 'fa-fw', value ? icon : secondaryIcon]"></i></span>
     <slot></slot>
   </a>
@@ -24,6 +21,14 @@ export default {
       value: true,
     };
   },
+  watch: {
+    defaultValue: function (value) {
+      if (!(this.name in localStorage)) {
+        this.value = value;
+        this.$emit("updated", value);
+      }
+    },
+  },
   created: function () {
     this.secondaryIcon = this.iconAlt || this.icon;
 
@@ -38,7 +43,11 @@ export default {
   methods: {
     toggleSetting: function () {
       this.value = !this.value;
-      localStorage[this.name] = this.value;
+      if (this.value === this.defaultValue) {
+        localStorage.removeItem(this.name);
+      } else {
+        localStorage[this.name] = this.value;
+      }
       this.$emit("updated", this.value);
     },
   },

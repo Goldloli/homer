@@ -11,7 +11,7 @@
     "message": "All indexer RSS feeds are functioning normally"
   },
   {
-    "source": "ApplicationStatusCheck", 
+    "source": "ApplicationStatusCheck",
     "type": "warning",
     "message": "Application Sonarr sync failed: Unable to connect to Sonarr at http://sonarr:8989",
     "wikiUrl": "https://wiki.servarr.com/prowlarr/health#applications-are-unavailable-due-to-recent-failures"

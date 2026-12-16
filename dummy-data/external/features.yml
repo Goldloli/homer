@@ -1,0 +1,109 @@
+---
+title: "Features"
+subtitle: "Every option outside the smart cards"
+documentTitle: "Homer demo: features"
+logo: ""
+icon: "fas fa-list-check"
+footer: false
+columns: "3"
+stylesheet:
+  - "/dummy-data/demo.css"
+hotkey:
+  search: "Shift"
+
+defaults:
+  layout: list
+  colorTheme: dark
+  iconWidth: fixed
+
+proxy:
+  useCredentials: true
+  headers:
+    X-Demo: "proxy"
+
+message:
+  style: "is-success"
+  title: "Static message"
+  icon: "fas fa-circle-info"
+  content: "This page is loaded through <code>externalConfig</code>, and its search hotkey is <kbd>Shift</kbd>."
+
+links:
+  - name: "Home"
+    icon: "fas fa-house"
+    url: "#"
+  - name: "Minimal"
+    icon: "fas fa-eye-slash"
+    url: "#minimal"
+
+services:
+  - name: "Cards and links"
+    icon: "fas fa-link"
+    class: "highlight-purple"
+    items:
+      - name: "Bookmark"
+        logo: "assets/tools/sample.png"
+        subtitle: "Logo, tag and quick links"
+        tag: "app"
+        tagstyle: "is-success"
+        keywords: "bookmark reddit selfhosted"
+        url: "https://www.reddit.com/r/selfhosted/"
+        target: "_blank"
+        quick:
+          - name: "Wiki"
+            url: "https://www.reddit.com/r/selfhosted/wiki/"
+            icon: "fas fa-book"
+            target: "_blank"
+            color: "#e8f0fe"
+          - name: "New"
+            url: "https://www.reddit.com/r/selfhosted/new/"
+      - name: "Styled card"
+        icon: "fas fa-palette"
+        subtitle: "Background and a class"
+        tag: "style"
+        tagstyle: "is-warning"
+        background: "#5b3f8c"
+        class: "demo-styled"
+      - name: "No link"
+        icon: "fas fa-unlink"
+        subtitle: "A card without a url"
+      - name: "Go to the minimal page"
+        icon: "fas fa-eye-slash"
+        subtitle: "Links to #minimal"
+        url: "#minimal"
+      - name: "Copy to clipboard"
+        type: "CopyToClipboard"
+        icon: "fas fa-copy"
+        clipboard: "docker run -d -p 8080:8080 b4bz/homer"
+      - name: "Theme chooser"
+        type: "ThemeChooser"
+        icon: "fas fa-swatchbook"
+
+  - name: "Smart card options"
+    logo: "assets/tools/sample2.png"
+    items:
+      - name: "Ping every 15 s"
+        type: "Ping"
+        icon: "fas fa-satellite"
+        endpoint: "/dummy-data/ping"
+        updateIntervalMs: 15000
+        headers:
+          X-Demo: "ping"
+      - name: "FreshRSS"
+        subtitle: "Subscriptions badge hidden"
+        type: "FreshRSS"
+        icon: "fas fa-rss"
+        endpoint: "/dummy-data/freshrss"
+        hide: ["subscriptions"]
+      - name: "Ping, no credentials"
+        type: "Ping"
+        icon: "fas fa-user-slash"
+        endpoint: "/dummy-data/ping"
+        useCredentials: false
+
+  - items:
+      - name: "Group without a name"
+        icon: "fas fa-layer-group"
+        subtitle: "No group header"
+      - name: "Search for reddit"
+        icon: "fas fa-magnifying-glass"
+        subtitle: "Finds Bookmark by keyword"

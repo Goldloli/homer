@@ -2,27 +2,30 @@
 
 ## My docker container refuse to start / is stuck at restarting
 
-You might be facing a permission issue. First of all, check your container logs (adjust the container name if necessary): 
+You might be facing a permission issue. First of all, check your container logs (adjust the container name if necessary):
 
 ```sh
 $ docker logs homer
 [...]
-Assets directory not writable. Check assets directory permissions & docker user or skip default assets install by setting the INIT_ASSETS env var to 0
+Assets directory not writable, skipping default config install.
+/www/assets is owned by 0:0 and Homer runs as 1000:1000. [...]
 ```
 
-In this case you need to make sure your mounted assets directory have the same GID / UID the container user have (default 1000:1000), and that the read and write permission is granted for the user or the group.
+In this case you need to make sure your mounted assets directory have the same GID / UID the container user have (default 1000:1000), and that the read and write permission is granted for the user or the group. A directory owned by `0:0` usually did not exist on the host before it was mounted with `-v` or a compose `volumes:` entry, so Docker created it, owned by root.
 
 You can either:
 
 - Update your assets directory permissions (ex: `chown -R 1000:1000 /your/assets/folder/`, `chmod -R u+rw /your/assets/folder/`)
-- Change the docker user by using the `--user` arguments with docker cli or `user: 1000:1000` with docker compose.
+- Run the container as the directory owner (printed in the log), with the `--user <uid>:<gid>` argument of the docker cli or `user: <uid>:<gid>` with docker compose.
 
 > [!NOTE]
 >
 > - **Do not** use env var to set the GID / UID of the user running container. Use the Docker `user` option.
 > - **Do not** use 0:0 as a user value, it would be a security risk, and it's not guaranty to work.
 
-Check this [thread](https://github.com/bastienwirtz/homer/issues/459) for more information about debugging
+If the logs say `/www/assets/config.yml is a directory`, the `config.yml` you mounted did not exist on the host, so Docker created a directory in its place. Create the file on the host, remove the directory, then restart the container.
+
+Check this [thread](https://github.com/homer-dashboard/homer/issues/459) for more information about debugging
 permission issues.
 
 ## My service card doesn't work, nothing appears or offline status is displayed (pi-hole, sonarr, ping, ...)
@@ -48,7 +51,27 @@ To resolve this, you can either:
 This should be a configuration issue.
 
 - Make sure the option `connectivityCheck` is set to `true` in configuration.
-- Check your proxy configuration, the expected behavior is to redirect user using a 302 to the login page when user is not authenticated.
+- Check your proxy configuration, the expected behavior is to redirect user using a 302 to the login page when user is not authenticated, or to answer with a 401 or 403.
+
+## My configuration changes are not showing up
+
+Your browser is serving a cached copy of `config.yml`. A quick way to confirm it is to open the dashboard in a private window: if your changes appear there but not in your normal window, this is what you are hitting.
+
+Force a reload with `Ctrl + Shift + R` (`Cmd + Shift + R` on macOS) to pick the changes up immediately.
+
+In the Docker image, Homer's webserver tells browsers to revalidate the configuration on every load. Revalidation is cheap: unchanged files get a `304` and no body.
+
+> [!NOTE]
+> The `Last-Modified` date returned by `curl -I <your-homer-url>` is not a symptom. That request returns `index.html`, whose timestamp is set when the container image was built, so it is unrelated to when you last edited your configuration.
+
+If you serve Homer yourself rather than using the Docker image, you might want to reproduce the following configuration:
+
+- `Cache-Control: no-cache` for everything except `resources/`, which holds the build output. Despite the name, `no-cache` does not disable caching, it requires the browser to check whether its copy is still current.
+- `Cache-Control: public, max-age=31536000, immutable` for `resources/`. Those filenames contain a content hash, so a given name always refers to the same bytes.
+
+## My default layout or theme isn't applied
+
+A theme or layout picked with the navbar toggles that differs from the page's `defaults` is saved in your browser and takes precedence, on every page. To clear it, switch the toggle back to the page's default, or cycle the theme toggle to auto (the half-filled circle), which follows your device until you reload or open a page with a different default theme. A private window shows what a first-time visitor gets.
 
 ## I put my API key into the OpenWeather service and it still isn't working
 
@@ -68,3 +91,32 @@ Only one icon is lost: **`fa-vector-square` no longer exists**. Font Awesome ren
 
 > [!NOTE]
 > Font Awesome 7 also gives every icon the same width by default. Homer keeps the previous behaviour, so nothing moves after upgrading. See [icon width](configuration.md#icon-width) if you want the new look.
+
+## My custom stylesheet stopped styling the service cards since 26.11.1
+
+Every card moved onto a shared layout, so a few selectors no longer match:
+
+- `.media`, `.media-left`, `.media-content` and `.media.no-subtitle` are gone. The icon is now `.card-icon`, and the title and subtitle sit in `.card-body`.
+- Paths through the card gained a level: `.card-wrapper` sits between the item and `.card`, and the card link is `.card > .card-content > a.card-link`.
+- `.tag` collapses with `max-width` rather than `width`, so a rule setting `width` has no effect.
+- `.quicklinks` is a flex lane at the bottom of the card, so `float` no longer applies.
+- `.card-lane` reaches both card edges and clips what overflows them, so anything positioned inside it stops at the card. The tag sits at the lane's inline end rather than overhanging by its own offset.
+- The status dot animation is named `status-pulse`.
+
+`.card:hover` still matches, so hover rules keyed on the card itself keep working.
+
+## My custom stylesheet stopped styling the navbar on small screens
+
+Below 1024px, the theme, layout and search tools stay on the bar, and the menu holds only the links:
+
+- `.navbar-burger` is gone. The menu button is a `.navbar-item` inside `.navbar-brand`, showing `fa-ellipsis-vertical`, or `fa-angle-up` while the menu is open.
+- `.navbar-menu` no longer draws a box (it uses `display: contents`), so background, shadow and padding rules on it have no effect. The links sit in `.navbar-start`, shown only while the menu is open.
+- The tools no longer carry the `is-inline-block-mobile` helper.
+
+On desktop, `.navbar-start` now clips links that don't fit, so effects reaching outside a link, such as a shadow, are cut off at its edges.
+
+If your stylesheet only hid the navbar, set `navbar: false` instead.
+
+## I cannot select card text, and some tooltips stopped appearing
+
+The whole card is one link, drawn as a transparent overlay on top of the content. That overlay takes the pointer, so text inside a card can no longer be selected, and a native `title` tooltip on an element in the card body no longer opens. Tooltips on the badges and the tag are unaffected, as those sit above the overlay.

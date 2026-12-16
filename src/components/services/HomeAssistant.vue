@@ -1,40 +1,18 @@
 <template>
-  <Generic :item="item">
-    <template #content>
-      <p class="title is-4">{{ item.name }}</p>
-      <p class="subtitle is-6">
-        <template v-if="item.subtitle">
-          {{ item.subtitle }}
-        </template>
-        <template v-else>
-          {{ details }}
-        </template>
-      </p>
-    </template>
-    <template #indicator>
-      <div v-if="status" class="status" :class="status">
-        {{ status }}
-      </div>
-    </template>
-  </Generic>
+  <Generic :item="item" :subtitle="details" :status="reachabilityStatus()" />
 </template>
 
 <script>
 import service from "@/mixins/service.js";
+import { displayCount } from "@/utils/format.js";
 
 export default {
   name: "HomeAssistant",
   mixins: [service],
-  props: {
-    item: Object,
-  },
   data: () => ({
-    status: "",
-    version: "",
-    entities: 0,
-    location_name: "",
-    separator: " ",
-    items: ["name", "version"],
+    serverConfig: null,
+    entities: null,
+    serverError: null,
   }),
   computed: {
     headers: function () {
@@ -43,112 +21,54 @@ export default {
         "Content-Type": "application/json",
       };
     },
-    details: function () {
-      const details = [];
-      const items = this.items;
-      const separator = this.separator;
-
-      for (const i in items) {
-        const key = items[i];
-
-        switch (key) {
-          case "version":
-            details.push(`v${this.version}`);
-            break;
-          case "name":
-            details.push(`${this.location_name}`);
-            break;
-          case "entities":
-            details.push(`${this.entities} entities`);
-            break;
-          default:
-            details.push(`undefined key ${key} `);
-        }
-      }
-
-      return details.join(separator);
+    shownItems: function () {
+      return [].concat(this.item.items ?? ["name", "version"]);
     },
-  },
-  created() {
-    this.fetchServerStatus().then(() => {
-      if (!this.item.subtitle && this.status !== "dead") {
-        if (this.item.items) this.items = this.item.items;
-        if (this.item.separator) this.separator = this.item.separator;
-
-        this.fetchServerStats();
+    details: function () {
+      if (this.serverError || !this.serverConfig) {
+        return null;
       }
-    });
+
+      return this.shownItems
+        .map((key) => {
+          switch (key) {
+            case "version":
+              return `v${this.serverConfig.version ?? ""}`;
+            case "name":
+              return `${this.serverConfig.location_name ?? ""}`;
+            case "entities":
+              return displayCount(this.entities, "entity", "entities");
+            default:
+              return `undefined key ${key} `;
+          }
+        })
+        .join(this.item.separator || " ");
+    },
   },
   methods: {
-    fetchServerStatus: async function () {
+    fetchData: function () {
       const headers = this.headers;
 
-      return this.fetch("/api/", { headers })
-        .then((response) => {
-          if (response && response.message) this.status = "running";
-          else throw new Error();
-        })
-        .catch((e) => {
-          console.log(e);
-          this.status = "dead";
-        });
-    },
-    fetchServerStats: async function () {
-      const headers = this.headers;
-
-      this.fetch("/api/config", { headers })
-        .then((response) => {
-          if (response) {
-            if (response.version) this.version = response.version;
-            if (response.location_name)
-              this.location_name = response.location_name;
-          } else throw new Error();
-        })
-        .catch((e) => {
-          console.log(e);
-          this.status = "dead";
-        });
-
-      this.fetch("/api/states", { headers })
-        .then((response) => {
-          if (response) {
-            this.entities = response.length;
-          } else throw new Error();
-        })
-        .catch((e) => {
-          console.log(e);
-          this.status = "dead";
-        });
+      return this.load(
+        this.fetch("/api/", { headers }).then((response) => {
+          if (!response?.message) {
+            throw new Error("Unexpected answer from /api/");
+          }
+          if (this.item.subtitle) {
+            return;
+          }
+          return Promise.all([
+            this.fetch("/api/config", { headers }),
+            this.shownItems.includes("entities")
+              ? this.fetch("/api/states", { headers })
+              : null,
+          ]).then(([serverConfig, states]) => {
+            this.serverConfig = serverConfig;
+            this.entities = states?.length ?? null;
+          });
+        }),
+      );
     },
   },
 };
 </script>
-
-<style scoped lang="scss">
-.status {
-  font-size: 0.8rem;
-  color: var(--text-title);
-
-  &.running:before {
-    background-color: #94e185;
-    border-color: #78d965;
-    box-shadow: 0 0 5px 1px #94e185;
-  }
-
-  &.dead:before {
-    background-color: #c9404d;
-    border-color: #c42c3b;
-    box-shadow: 0 0 5px 1px #c9404d;
-  }
-
-  &:before {
-    content: " ";
-    display: inline-block;
-    width: 7px;
-    height: 7px;
-    margin-right: 10px;
-    border: 1px solid #000;
-    border-radius: 7px;
-  }
-}
-</style>

@@ -6,13 +6,13 @@
     "wikiUrl": "https://wiki.servarr.com/sonarr/health#indexers-are-unavailable-due-to-recent-failures"
   },
   {
-    "source": "ImportMechanismCheck", 
+    "source": "ImportMechanismCheck",
     "type": "ok",
     "message": "No issues with import mechanism checks"
   },
   {
     "source": "DownloadClientStatusCheck",
-    "type": "ok", 
+    "type": "ok",
     "message": "All download clients are available"
   },
   {

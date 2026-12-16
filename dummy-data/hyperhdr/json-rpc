@@ -228,9 +228,7 @@
         "name": "Waves with Color"
       }
     ],
-    "grabbers": {
-
-    },
+    "grabbers": {},
     "hasCEC": 0,
     "hasPROTOBUF": 0,
     "hostname": "tv",

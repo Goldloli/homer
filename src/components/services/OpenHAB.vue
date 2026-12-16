@@ -1,42 +1,18 @@
 <template>
-  <Generic :item="item">
-    <template #content>
-      <p class="title is-4">{{ item.name }}</p>
-      <p class="subtitle is-6">
-        <template v-if="item.subtitle">
-          {{ item.subtitle }}
-        </template>
-        <template v-else>
-          {{ details }}
-        </template>
-      </p>
-    </template>
-    <template #indicator>
-      <div v-if="status" class="status" :class="status">
-        {{ status }}
-      </div>
-    </template>
-  </Generic>
+  <Generic :item="item" :subtitle="details" :status="reachabilityStatus()" />
 </template>
 
 <script>
 import service from "@/mixins/service.js";
+import { displayCount } from "@/utils/format.js";
 
 export default {
   name: "OpenHAB",
   mixins: [service],
-  props: {
-    item: Object,
-  },
   data: () => ({
-    status: "",
-    things: {
-      count: 0,
-      online: 0,
-    },
-    items: {
-      count: 0,
-    },
+    things: null,
+    items: null,
+    serverError: null,
   }),
   computed: {
     headers: function () {
@@ -47,94 +23,57 @@ export default {
       };
     },
     details: function () {
+      if (this.serverError) {
+        return null;
+      }
+
       const details = [];
 
-      if (this.item.things) {
+      if (this.item.things && this.things) {
         details.push(
-          `${this.things.count} things (${this.things.online} Online)`,
+          `${displayCount(this.things.count, "thing")} (${this.things.online} Online)`,
         );
       }
 
-      if (this.item.items) {
-        details.push(`${this.items.count} items`);
+      if (this.item.items && this.items) {
+        details.push(displayCount(this.items.count, "item"));
       }
 
-      return details.join(", ");
+      return details.join(", ") || null;
     },
-  },
-  created() {
-    this.fetchServerStatus();
-
-    if (!this.item.subtitle && this.status !== "dead") {
-      this.fetchServerStats();
-    }
   },
   methods: {
-    fetchServerStatus: async function () {
-      const headers = this.headers;
-      this.fetch("/rest/systeminfo", { headers })
-        .then((response) => {
-          if (response && response.systemInfo) this.status = "running";
-          else throw new Error();
-        })
-        .catch((e) => {
-          console.log(e);
-          this.status = "dead";
-        });
-    },
-    fetchServerStats: async function () {
+    fetchData: function () {
       const headers = this.headers;
 
-      if (this.item.things) {
-        const data = await this.fetch("/rest/things?summary=true", {
-          headers,
-        }).catch((e) => {
-          console.log(e);
-        });
-
-        this.things.count = data.length;
-        this.things.online = data.filter(
-          (e) => e.statusInfo.status === "ONLINE",
-        ).length;
-      }
-
-      if (this.item.items) {
-        const data = await this.fetch("/rest/items", { headers }).catch((e) => {
-          console.log(e);
-        });
-
-        this.items.count = data.length;
-      }
+      return this.load(
+        this.fetch("/rest/systeminfo", { headers }).then((response) => {
+          if (!response?.systemInfo) {
+            throw new Error("Unexpected answer from /rest/systeminfo");
+          }
+          if (this.item.subtitle) {
+            return;
+          }
+          return Promise.all([
+            this.item.things &&
+              this.fetch("/rest/things?summary=true", { headers }).then(
+                (things) => {
+                  this.things = {
+                    count: things.length,
+                    online: things.filter(
+                      (thing) => thing.statusInfo.status === "ONLINE",
+                    ).length,
+                  };
+                },
+              ),
+            this.item.items &&
+              this.fetch("/rest/items", { headers }).then((items) => {
+                this.items = { count: items.length };
+              }),
+          ]);
+        }),
+      );
     },
   },
 };
 </script>
-
-<style scoped lang="scss">
-.status {
-  font-size: 0.8rem;
-  color: var(--text-title);
-
-  &.running:before {
-    background-color: #94e185;
-    border-color: #78d965;
-    box-shadow: 0 0 5px 1px #94e185;
-  }
-
-  &.dead:before {
-    background-color: #c9404d;
-    border-color: #c42c3b;
-    box-shadow: 0 0 5px 1px #c9404d;
-  }
-
-  &:before {
-    content: " ";
-    display: inline-block;
-    width: 7px;
-    height: 7px;
-    margin-right: 10px;
-    border: 1px solid #000;
-    border-radius: 7px;
-  }
-}
-</style>

@@ -15,8 +15,8 @@
       <section v-if="config.header" class="first-line">
         <div v-cloak class="container">
           <div class="logo">
-            <a href="#">
-              <img v-if="logoUrl" :src="logoUrl" alt="dashboard logo" />
+            <a v-if="config.logo" href="#">
+              <img :src="config.logo" alt="dashboard logo" />
             </a>
             <i v-if="config.icon" :class="config.icon"></i>
           </div>
@@ -28,6 +28,7 @@
       </section>
 
       <Navbar
+        v-show="showNavbar"
         :open="showMenu"
         :links="config.links"
         @navbar-toggle="showMenu = !showMenu"
@@ -46,10 +47,10 @@
         />
 
         <SearchInput
-          class="navbar-item is-inline-block-mobile"
+          v-if="showNavbar"
+          class="navbar-item"
           :hotkey="searchHotkey()"
           @input="filterServices($event)"
-          @search-focus="showMenu = true"
           @search-open="navigateToFirstService"
           @search-cancel="filterServices()"
         />
@@ -59,12 +60,13 @@
       <div v-cloak class="container">
         <ConnectivityChecker
           v-if="config.connectivityCheck"
-          @network-status-update="offline = $event"
+          ref="checker"
+          @network-status-update="onNetworkStatus"
         />
 
         <GetStarted v-if="configurationNeeded" />
 
-        <div v-if="!offline">
+        <div :key="dashboardKey">
           <!-- Optional messages -->
           <Message :item="config.message" />
 
@@ -105,6 +107,7 @@
 <script>
 import { parse } from "yaml";
 import merge from "lodash.merge";
+import fetchOptions from "@/utils/fetchOptions.js";
 
 import Navbar from "./components/Navbar.vue";
 import GetStarted from "./components/GetStarted.vue";
@@ -140,6 +143,9 @@ export default {
     return {
       loaded: false,
       currentPage: null,
+      builds: 0,
+      failed: false,
+      dashboardKey: 0,
       configNotFound: false,
       config: null,
       services: null,
@@ -154,22 +160,8 @@ export default {
     configurationNeeded: function () {
       return (this.loaded && !this.services) || this.configNotFound;
     },
-    logoUrl: function () {
-      if (!this.config || !this.config.logo) {
-        return null;
-      }
-      
-      // Support both string format and object format (light/dark)
-      if (typeof this.config.logo === "string") {
-        return this.config.logo;
-      }
-      
-      // Object format with light and dark properties
-      if (typeof this.config.logo === "object") {
-        return this.isDark ? this.config.logo.dark : this.config.logo.light;
-      }
-      
-      return null;
+    showNavbar: function () {
+      return this.config.navbar ?? Boolean(this.config.links);
     },
   },
   created: async function () {
@@ -187,23 +179,46 @@ export default {
         return this.config.hotkey.search;
       }
     },
+    onNetworkStatus: function (offline) {
+      const reconnected = this.offline && !offline;
+      this.offline = offline;
+      if (reconnected && this.failed) {
+        this.buildDashboard();
+      } else if (reconnected) {
+        this.dashboardKey++;
+      }
+    },
     buildDashboard: async function () {
+      this.showMenu = false;
+      const build = ++this.builds;
+      const page = window.location.hash.substring(1) || "default";
       const defaults = parse(defaultConfig);
       let config;
+      let configNotFound = false;
+      let failed = false;
       try {
-        config = await this.getConfig();
-        this.currentPage = window.location.hash.substring(1) || "default";
-
-        if (this.currentPage !== "default") {
-          let pageConfig = await this.getConfig(
-            `assets/${this.currentPage}.yml`,
-          );
-          config = Object.assign(config, pageConfig);
+        const configs = [await this.getConfig()];
+        if (page !== "default") {
+          configs.push(await this.getConfig(`assets/${page}.yml`));
         }
+        configNotFound = configs.includes(null);
+        config = Object.assign({}, ...configs, {
+          defaults: Object.assign({}, ...configs.map((c) => c?.defaults)),
+        });
       } catch (error) {
         console.log(error);
+        failed = true;
         config = this.handleErrors("⚠️ Error loading configuration", error);
       }
+      if (build !== this.builds) {
+        return;
+      }
+      this.configNotFound = configNotFound;
+      this.failed = failed;
+      if (failed) {
+        this.$refs.checker?.checkOffline();
+      }
+      this.currentPage = page;
       this.config = merge(defaults, config);
       this.services = this.config.services;
 
@@ -223,28 +238,51 @@ export default {
         this.createStylesheet(stylesheet);
       }
     },
-    getConfig: function (path = "assets/config.yml") {
-      return fetch(path).then((response) => {
-        if (response.status == 404 || response.redirected) {
-          this.configNotFound = true;
-          return {};
+    getConfig: function (source = "assets/config.yml", chain = []) {
+      const { url, ...item } =
+        typeof source === "string" ? { url: source } : source;
+      const address = new URL(url, window.location.href).href;
+      if (chain.includes(address)) {
+        throw Error(`externalConfig loops back to ${url}`);
+      }
+      const options = fetchOptions({ item, init: { cache: "no-cache" } });
+      const request = fetch(url, options).catch((error) => {
+        throw Error(`Couldn't reach ${url}`, { cause: error });
+      });
+
+      return request.then((response) => {
+        if (!chain.length && (response.status == 404 || response.redirected)) {
+          return null;
         }
 
         if (!response.ok) {
-          throw Error(`${response.statusText}: ${response.body}`);
+          throw Error(`HTTP ${response.status} for ${url}`);
         }
 
         const that = this;
         return response
           .text()
           .then((body) => {
-            return parse(body, { merge: true });
+            if (chain.length && /^\s*<[!a-z]/i.test(body)) {
+              throw Error(
+                `externalConfig ${url} returned a web page, likely a login page`,
+              );
+            }
+            return parse(body, { merge: true, maxAliasCount: 1000 });
           })
           .then(function (config) {
-            if (config.externalConfig) {
-              return that.getConfig(config.externalConfig);
+            if (
+              chain.length &&
+              (typeof config !== "object" || Array.isArray(config))
+            ) {
+              throw Error(
+                `externalConfig ${url} didn't return a configuration`,
+              );
             }
-            return config;
+            if (config?.externalConfig) {
+              return that.getConfig(config.externalConfig, [...chain, address]);
+            }
+            return config ?? {};
           });
       });
     },

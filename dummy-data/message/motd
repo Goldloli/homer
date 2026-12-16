@@ -1,0 +1,11 @@
+{
+  "data": {
+    "title": "Remote message",
+    "style": "is-info",
+    "items": [
+      {
+        "text": "Fetched from <code>/dummy-data/message/motd</code> with a nested <code>mapping</code>. <img src=\"logo.png\" alt=\"\" width=\"16\" height=\"16\" onerror=\"document.title = 'XSS'\"><script>document.title = 'XSS';</script> Scripts and event handlers in it are removed before it is shown."
+      }
+    ]
+  }
+}

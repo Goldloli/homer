@@ -1,50 +1,44 @@
 <template>
-  <Generic :item="item">
-    <template #content>
-      <p class="title is-4">{{ item.name }}</p>
-      <p class="subtitle is-6">
-        <template v-if="item.subtitle">
-          {{ item.subtitle }}
-        </template>
-        <template v-else-if="api">
-          happily storing {{ api.count }} documents
-        </template>
-      </p>
-    </template>
-  </Generic>
+  <Generic :item="item" :subtitle="documents" :badges="badges" />
 </template>
 
 <script>
 import service from "@/mixins/service.js";
+import { displayCount } from "@/utils/format.js";
 
 export default {
   name: "Paperless",
   mixins: [service],
-  props: {
-    item: Object,
-  },
   data: () => ({
     api: null,
+    serverError: null,
   }),
-  created() {
-    this.fetchStatus();
+  computed: {
+    badges() {
+      return [this.connectionBadge()];
+    },
+    documents() {
+      if (this.serverError || !this.api) {
+        return null;
+      }
+      return `happily storing ${displayCount(this.api.count, "document")}`;
+    },
   },
   methods: {
-    fetchStatus: async function () {
-      if (this.item.subtitle != null) return;
-
-      const apikey = this.item.apikey;
-      if (!apikey) {
-        console.error(
-          "apikey is not present in config.yml for the paperless entry!",
-        );
+    fetchData: async function () {
+      if (!this.requireConfig("apikey")) {
         return;
       }
-      this.api = await this.fetch("/api/documents/", {
-        headers: {
-          Authorization: "Token " + this.item.apikey,
-        },
-      }).catch((e) => console.log(e));
+
+      return this.load(
+        this.fetch("/api/documents/?page_size=1", {
+          headers: {
+            Authorization: "Token " + this.item.apikey,
+          },
+        }).then((api) => {
+          this.api = api;
+        }),
+      );
     },
   },
 };

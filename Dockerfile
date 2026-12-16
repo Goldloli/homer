@@ -1,10 +1,13 @@
 # build stage
-FROM --platform=$BUILDPLATFORM node:24-alpine3.23 AS build-stage
+FROM --platform=$BUILDPLATFORM ghcr.io/pnpm/pnpm:12-alpine@sha256:8d85b4dffb4b325c009f4819ab10ac24b240d8bef894e54acc07351ecf926a85 AS pnpm
+
+FROM --platform=$BUILDPLATFORM node:26-alpine3.25@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e AS build-stage
 
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
 
-RUN corepack enable && corepack use pnpm@10
+COPY --from=pnpm /opt/pnpm /opt/pnpm
+RUN for bin in pnpm pn pnpx pnx; do ln -s "/opt/pnpm/$bin" "/usr/local/bin/$bin"; done
 
 WORKDIR /app
 
@@ -15,7 +18,7 @@ COPY . .
 RUN pnpm build
 
 # production stage
-FROM alpine:3.23
+FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
 
 ARG VERSION_TAG=latest
 
@@ -27,7 +30,7 @@ LABEL \
     org.opencontainers.image.ref.name="b4bz/homer:${VERSION_TAG}" \
     org.opencontainers.image.version="$VERSION_TAG" \
     org.opencontainers.image.licenses="Apache-2.0 license" \
-    org.opencontainers.image.source="https://github.com/bastienwirtz/homer" \
+    org.opencontainers.image.source="https://github.com/homer-dashboard/homer" \
     org.opencontainers.image.url="https://hub.docker.com/r/b4bz/homer"
 
 ENV GID=1000 \

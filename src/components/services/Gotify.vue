@@ -1,108 +1,59 @@
 <template>
-  <Generic :item="item">
-    <template #content>
-      <p class="title is-4">{{ item.name }}</p>
-      <p class="subtitle is-6">
-        <template v-if="messages > 0">
-          <template v-if="messages > 100">100+</template>
-          <template v-else>{{ messages }}</template>
-          <template v-if="messages === 1"> message</template>
-          <template v-else> messages</template>
-        </template>
-      </p>
-    </template>
-    <template #indicator>
-      <div v-if="status" class="status" :class="status"></div>
-    </template>
-  </Generic>
+  <Generic :item="item" :subtitle="messageCount" :status="status" />
 </template>
 
 <script>
 import service from "@/mixins/service.js";
+import { capCount, displayCount } from "@/utils/format.js";
 
 export default {
   name: "Gotify",
   mixins: [service],
-  props: {
-    item: Object,
-  },
   data: () => ({
     health: {},
     messages: 0,
+    serverError: null,
   }),
   computed: {
+    messageCount: function () {
+      if (this.serverError || !this.messages) {
+        return null;
+      }
+      return displayCount(capCount(this.messages), "message");
+    },
     status: function () {
+      if (this.serverError || !this.health?.health) {
+        return this.reachabilityStatus();
+      }
       const statuses = [this.health.health, this.health.database];
 
       if (statuses.includes("red")) {
-        return "red";
+        return { state: "offline" };
       } else if (statuses.includes("orange")) {
-        return "orange";
+        return { state: "warning" };
       }
 
-      return "green";
+      return { state: "online" };
     },
-  },
-  created() {
-    // Set up auto-update method for the scheduler
-    this.autoUpdateMethod = this.fetchAll;
-
-    // Initial data fetch
-    this.fetchAll();
   },
   methods: {
-    fetchAll: async function () {
-      this.fetchStatus();
-      this.fetchMessages();
-    },
-    fetchStatus: async function () {
-      await this.fetch(`/health`)
-        .catch((e) => console.log(e))
-        .then((resp) => (this.health = resp));
+    fetchData: async function () {
+      const requests = [
+        this.fetch(`/health`).then((health) => {
+          this.health = health;
+        }),
+      ];
+      if (this.item.apikey) {
+        requests.push(this.fetchMessages());
+      }
+      await this.load(...requests);
     },
     fetchMessages: async function () {
-      const headers = {
-        "X-Gotify-Key": this.item.apikey,
-      };
-      await this.fetch(`/message?limit=100`, { headers })
-        .catch((e) => console.log(e))
-        .then((resp) => (this.messages = resp.messages.length));
+      const response = await this.fetch(`/message?limit=100`, {
+        headers: { "X-Gotify-Key": this.item.apikey },
+      });
+      this.messages = response.messages.length;
     },
   },
 };
 </script>
-
-<style scoped lang="scss">
-.status {
-  font-size: 0.8rem;
-  color: var(--text-title);
-
-  &.green:before {
-    background-color: #94e185;
-    border-color: #78d965;
-    box-shadow: 0 0 5px 1px #94e185;
-  }
-
-  &.orange:before {
-    background-color: #ee863e;
-    border-color: #e77322;
-    box-shadow: 0 0 5px 1px #ee863e;
-  }
-
-  &.red:before {
-    background-color: #c9404d;
-    border-color: #c42c3b;
-    box-shadow: 0 0 5px 1px #c9404d;
-  }
-
-  &:before {
-    content: " ";
-    display: inline-block;
-    width: 7px;
-    height: 7px;
-    margin-right: 10px;
-    border: 1px solid #000;
-    border-radius: 7px;
-  }
-}
-</style>

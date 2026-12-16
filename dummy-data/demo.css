@@ -1,0 +1,7 @@
+.demo-styled .card {
+  box-shadow: 0 0 0 2px var(--highlight-secondary);
+}
+
+.demo-styled .card :is(.title, .subtitle) {
+  color: #fff;
+}

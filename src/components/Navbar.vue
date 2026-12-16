@@ -1,19 +1,22 @@
 <template>
-  <div v-cloak v-if="links" class="container-fluid">
+  <div v-cloak class="container-fluid">
     <nav class="navbar" role="navigation" aria-label="main navigation">
       <div class="container">
-        <div class="navbar-brand">
+        <div v-if="hasLinks" class="navbar-brand is-hidden-desktop">
           <a
             role="button"
             aria-label="menu"
-            aria-expanded="false"
-            class="navbar-burger"
-            :class="{ 'is-active': showMenu }"
+            :aria-expanded="showMenu"
+            class="navbar-item"
             @click="$emit('navbar-toggle')"
           >
-            <span aria-hidden="true"></span>
-            <span aria-hidden="true"></span>
-            <span aria-hidden="true"></span>
+            <i
+              :class="[
+                'fas',
+                'fa-fw',
+                showMenu ? 'fa-angle-up' : 'fa-ellipsis-vertical',
+              ]"
+            ></i>
           </a>
         </div>
         <div class="navbar-menu" :class="{ 'is-active': showMenu }">
@@ -47,12 +50,15 @@ export default {
       type: Boolean,
       default: false,
     },
-    links: Array,
+    links: [Array, Boolean],
   },
   emits: ["navbar-toggle"],
   computed: {
+    hasLinks: function () {
+      return Boolean(this.links?.length);
+    },
     showMenu: function () {
-      return this.open && this.isSmallScreen();
+      return this.open && this.hasLinks && this.isSmallScreen();
     },
   },
   methods: {
@@ -64,8 +70,8 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-@media (min-width: 1023px) {
-  i.fa-fw {
+@media (min-width: 1024px) {
+  .navbar-start i.fa-fw {
     width: 0.8em;
   }
 }

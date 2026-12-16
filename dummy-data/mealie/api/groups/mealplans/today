@@ -18,7 +18,7 @@
           "slug": "indian"
         },
         {
-          "id": "cat-2", 
+          "id": "cat-2",
           "name": "Main Course",
           "slug": "main-course"
         }
@@ -31,7 +31,7 @@
         },
         {
           "id": "tag-2",
-          "name": "Chicken", 
+          "name": "Chicken",
           "slug": "chicken"
         },
         {
@@ -55,7 +55,7 @@
       },
       "updateBy": {
         "id": "user-789",
-        "username": "chef_sarah", 
+        "username": "chef_sarah",
         "fullName": "Sarah Mitchell"
       }
     },

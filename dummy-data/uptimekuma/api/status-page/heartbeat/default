@@ -11,7 +11,7 @@
       },
       {
         "status": 1,
-        "time": "2024-01-15 10:01:00", 
+        "time": "2024-01-15 10:01:00",
         "msg": "200 - OK",
         "ping": 52,
         "important": false,
@@ -20,7 +20,7 @@
       {
         "status": 1,
         "time": "2024-01-15 10:02:00",
-        "msg": "200 - OK", 
+        "msg": "200 - OK",
         "ping": 38,
         "important": false,
         "duration": 0
@@ -38,7 +38,7 @@
       {
         "status": 1,
         "time": "2024-01-15 10:01:00",
-        "msg": "200 - OK", 
+        "msg": "200 - OK",
         "ping": 71,
         "important": false,
         "duration": 0
@@ -72,7 +72,7 @@
       {
         "status": 1,
         "time": "2024-01-15 10:04:00",
-        "msg": "Connected successfully", 
+        "msg": "Connected successfully",
         "ping": 15,
         "important": false,
         "duration": 0

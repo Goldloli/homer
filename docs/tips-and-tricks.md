@@ -40,7 +40,7 @@ Using Anchoring, you can define all your tags and their styles once like this: (
 
 ```yaml
 # Some pre-defined tag styles. reference these using <<: *{NAME} inside an item definition; For Example, <<: *Apps
-tags: 
+tags:
   Favourite: &Favourite
     - tag: "Favourite"
       tagstyle: "is-medium is-primary"
@@ -49,7 +49,7 @@ tags:
       tagstyle: "is-medium is-success"
   Apps: &Apps
     - tag: "App"
-      tagstyle: "is-medium is-info"      
+      tagstyle: "is-medium is-info"
 ```
 
 and then simply reference these pre-defined (anchored) tags in each item like so:
@@ -61,7 +61,7 @@ and then simply reference these pre-defined (anchored) tags in each item like so
   <<: *Apps # Reference to the predefined "App" Tag
   url: "https://vscode.example.com/"
   target: "_blank" # optional html tag target attribute
-````
+```
 
 Then when Homer reads your config, it will substitute your anchors automatically, the above example is equal to:
 
@@ -76,21 +76,23 @@ Then when Homer reads your config, it will substitute your anchors automatically
 ```
 
 The end result is that if you want to update the name or style of any particular tag, just update it once, in the tags section!
-Great if you have a lot of services or a lot of tags!  
+Great if you have a lot of services or a lot of tags!
 
-## YAML auto complete with a YAML schema 
+## YAML auto complete with a YAML schema
 
-A lot of editor support auto completion, see <https://www.schemastore.org/json/>   
-The homer schema is available here: <https://raw.githubusercontent.com/bastienwirtz/homer/main/.schema/config-schema.json>
+A lot of editor support auto completion, see <https://www.schemastore.org/json/>  
+The homer schema is available here: <https://raw.githubusercontent.com/homer-dashboard/homer/main/.schema/config-schema.json>
 
 For example with IntelliJ you can define:
 
 ```yaml
-# $schema: https://raw.githubusercontent.com/bastienwirtz/homer/main/.schema/config-schema.json
+# $schema: https://raw.githubusercontent.com/homer-dashboard/homer/main/.schema/config-schema.json
 ```
+
 With VSCode you can define it like this:
+
 ```yaml
-# yaml-language-server: $schema=https://raw.githubusercontent.com/bastienwirtz/homer/main/.schema/config-schema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/homer-dashboard/homer/main/.schema/config-schema.json
 ```
 
 ## Remotely edit your config with Code Server
@@ -200,6 +202,18 @@ message:
   title: "Chuck Norris Facts!"
   content: "Message could not be loaded"
 ```
+
+Fields nested deeper are reached with dots, and list items by their position. For example, <https://icanhazdadjoke.com/slack> answers with `{ "attachments": [{ "text": "…" }] }`:
+
+```yml
+message:
+  url: https://icanhazdadjoke.com/slack
+  mapping:
+    content: 'attachments.0.text'
+  title: "Dad joke"
+```
+
+Keep paths in quotes: unquoted, YAML reads a path like `1.0` as the number `1`.
 
 #### `by @JamiePhonic`
 

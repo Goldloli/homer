@@ -1,7 +1,7 @@
 {
-  "$id": "https://raw.githubusercontent.com/bastienwirtz/homer/main/.schema/config-schema.json",
+  "$id": "https://raw.githubusercontent.com/homer-dashboard/homer/main/.schema/config-schema.json",
   "$schema": "http://json-schema.org/draft-07/schema",
-  "description": "https://github.com/bastienwirtz/homer/blob/main/docs/configuration.md",
+  "description": "https://github.com/homer-dashboard/homer/blob/main/docs/configuration.md",
   "examples": [],
   "title": "Homer Dashboard configuration",
   "type": "object",
@@ -61,6 +61,42 @@
         },
         "background-image": {
           "type": "string"
+        },
+        "status-online": {
+          "type": "string"
+        },
+        "status-offline": {
+          "type": "string"
+        },
+        "status-warning": {
+          "type": "string"
+        },
+        "status-busy": {
+          "type": "string"
+        },
+        "status-unknown": {
+          "type": "string"
+        },
+        "badge-info": {
+          "type": "string"
+        },
+        "badge-success": {
+          "type": "string"
+        },
+        "badge-warning": {
+          "type": "string"
+        },
+        "badge-danger": {
+          "type": "string"
+        },
+        "badge-accent": {
+          "type": "string"
+        },
+        "badge-neutral": {
+          "type": "string"
+        },
+        "badge-text": {
+          "type": "string"
         }
       }
     },
@@ -69,25 +105,15 @@
       "additionalProperties": false,
       "properties": {
         "layout": {
-          "enum": [
-            "columns",
-            "list"
-          ],
+          "enum": ["columns", "list"],
           "description": "Layout of the dashboard, either 'columns' or 'list'"
         },
         "colorTheme": {
-          "enum": [
-            "auto",
-            "light",
-            "dark"
-          ],
+          "enum": ["auto", "light", "dark"],
           "description": "One of 'auto', 'light', or 'dark'"
         },
         "iconWidth": {
-          "enum": [
-            "auto",
-            "fixed"
-          ],
+          "enum": ["auto", "fixed"],
           "description": "Icon width, either 'auto' (default, each icon keeps its natural width) or 'fixed' (the Font Awesome 7 look, every icon gets the same width)"
         }
       },
@@ -102,9 +128,7 @@
           "description": "hotkey for search, e.g. Shift"
         }
       },
-      "required": [
-        "search"
-      ]
+      "required": ["search"]
     },
     "Link": {
       "type": "object",
@@ -127,9 +151,7 @@
           "description": "html tag target attribute like _blank for a new page"
         }
       },
-      "required": [
-        "url"
-      ],
+      "required": ["url"],
       "title": "Link"
     },
     "Message": {
@@ -163,6 +185,18 @@
         "content": {
           "type": "string",
           "description": "HTML content for the message box"
+        },
+        "useCredentials": {
+          "type": "boolean",
+          "description": "Send cookies & authorization headers when fetching the message url. The global proxy settings don't apply to the message."
+        },
+        "headers": {
+          "$ref": "#/definitions/Headers",
+          "description": "Send custom headers when fetching the message url."
+        },
+        "sanitize": {
+          "type": "boolean",
+          "description": "Sanitize the HTML returned by the message url (default: true). Setting it to false is discouraged: whoever controls the endpoint can then run code on your dashboard."
         }
       },
       "title": "Messagebox"
@@ -170,7 +204,8 @@
     "Mapping": {
       "type": "object",
       "additionalProperties": true,
-      "title": "Mapping"
+      "title": "Mapping",
+      "description": "Where to read each message field in the response: a field name, or a path with dots for nested fields and positions for list items ('data.text', '0.text')"
     },
     "Proxy": {
       "type": "object",
@@ -219,9 +254,7 @@
           }
         }
       },
-      "required": [
-        "items"
-      ],
+      "required": ["items"],
       "title": "Service"
     },
     "Item": {
@@ -265,15 +298,105 @@
         "type": {
           "type": "string",
           "description": "Optional, loads a specific component that provides extra features. MUST MATCH a file name (without file extension) available in `src/components/services`"
+        },
+        "class": {
+          "type": "string",
+          "description": "Optional css class to add on the item, useful with a custom stylesheet. Example 'highlight-purple'"
+        },
+        "background": {
+          "type": "string",
+          "description": "Optional color for the card, to set it directly without a custom stylesheet"
+        },
+        "quick": {
+          "type": "array",
+          "description": "Shortcut links shown as small pills along the bottom of the card",
+          "items": {
+            "$ref": "#/definitions/QuickLink"
+          }
+        },
+        "endpoint": {
+          "type": "string",
+          "description": "Smart cards only: alternative base URL used to fetch service data when it differs from the card url"
+        },
+        "headers": {
+          "$ref": "#/definitions/Headers",
+          "description": "Smart cards only: per-item headers, layered over (and overriding) proxy.headers"
+        },
+        "useCredentials": {
+          "type": "boolean",
+          "description": "Smart cards only: override the global proxy.useCredentials configuration"
+        },
+        "successCodes": {
+          "type": "array",
+          "description": "Smart cards only: HTTP status codes to treat as a success instead of the default 2xx",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "updateIntervalMs": {
+          "type": ["integer", "boolean"],
+          "description": "Smart cards only: refresh interval in milliseconds, overriding the global one. Set to 0 or false to disable"
+        },
+        "hide": {
+          "type": "array",
+          "description": "Smart cards only: badge keys, plus any card-specific field keys, to remove from this card (see docs/customservices.md)",
+          "items": {
+            "type": "string"
+          }
         }
       },
       "title": "Item"
+    },
+    "QuickLink": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "description": "Url of this shortcut"
+        },
+        "icon": {
+          "type": "string",
+          "description": "Fontawesome icon shown inside the pill"
+        },
+        "target": {
+          "type": "string",
+          "description": "html tag target attribute like _blank for a new page"
+        },
+        "color": {
+          "type": "string",
+          "description": "Optional background color for the pill"
+        }
+      },
+      "required": ["url"],
+      "title": "QuickLink"
     }
   },
   "properties": {
     "externalConfig": {
-      "type": "string",
-      "description": "Use external configuration file. Using this will ignore remaining config in this file externalConfig: https://example.com/server-luci/config.yaml"
+      "description": "Use external configuration file. Using this will ignore remaining config in this file externalConfig: https://example.com/server-luci/config.yaml",
+      "oneOf": [
+        { "type": "string" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["url"],
+          "properties": {
+            "url": { "type": "string" },
+            "useCredentials": {
+              "type": "boolean",
+              "description": "Send cookies & authorization headers when fetching the external configuration file."
+            },
+            "headers": {
+              "$ref": "#/definitions/Headers",
+              "description": "Send custom headers when fetching the external configuration file."
+            }
+          }
+        }
+      ]
     },
     "title": {
       "type": "string",
@@ -299,6 +422,10 @@
       "type": "boolean",
       "description": "Show header, default is true"
     },
+    "navbar": {
+      "type": "boolean",
+      "description": "Show navbar. If not set, it shows unless links is null or false"
+    },
     "hotkey": {
       "$ref": "#/definitions/Hotkey",
       "description": "Define hotkeys, for example for search"
@@ -314,14 +441,18 @@
       ],
       "description": "footer Line content. HTML is supported. Set false if you want to hide it."
     },
+    "updateIntervalMs": {
+      "type": ["integer", "boolean"],
+      "description": "Default refresh interval in milliseconds for every smart card that supports it, minimum 1000. Remove or set to 0 to disable. Can be overriden per item"
+    },
     "columns": {
-      "type": "string",
+      "type": ["string", "integer"],
       "description": "'auto' or number (must be a factor of 12: 1, 2, 3, 4, 6, 12)",
       "format": "integer"
     },
     "connectivityCheck": {
       "type": "boolean",
-      "description": "# whether you want to display a message when the apps are not accessible anymore (VPN disconnected for example). You should set it to true when using an authentication proxy, it also reloads the page when a redirection is detected when checking connectivity."
+      "description": "# whether you want to display a message when the apps are not accessible anymore (VPN disconnected for example). You should set it to true when using an authentication proxy, it also reloads the page when the check is redirected or answered with a 401 or 403."
     },
     "proxy": {
       "$ref": "#/definitions/Proxy",

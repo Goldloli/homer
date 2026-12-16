@@ -51,7 +51,7 @@
     "Created": 1640991600,
     "Ports": [
       {
-        "IP": "0.0.0.0", 
+        "IP": "0.0.0.0",
         "PrivatePort": 3000,
         "PublicPort": 3000,
         "Type": "tcp"

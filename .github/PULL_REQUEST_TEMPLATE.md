@@ -13,7 +13,9 @@ Fixes # (issue)
 
 ## Checklist:
 
-- [ ] I've read & comply with the [contributing guidelines](https://github.com/bastienwirtz/homer/blob/main/CONTRIBUTING.md)
+- [ ] I've read & comply with the [contributing guidelines](https://github.com/homer-dashboard/homer/blob/main/CONTRIBUTING.md)
 - [ ] I have tested my code for new features & regressions on both mobile & desktop devices, using the latest version of major browsers.
 - [ ] I have made corresponding changes to the documentation (`README.md`).
 - [ ] I've checked my modifications for any breaking changes, especially in the `config.yml` file
+- [ ] I've run `pnpm format` and `pnpm lint`, and `pnpm test` passes
+- [ ] A new smart card ships a sample in `dummy-data/` and an entry in `dummy-data/demo.yml`
