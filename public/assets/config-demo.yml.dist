@@ -55,12 +55,6 @@ services:
     items:
       - name: "Get started"
         icon: "fa-solid fa-download"
-        # Alternatively a logo can be provided:
-        # logo: "assets/tools/sample.png"
-        # Provide different logos for light and dark themes:
-        # logo:
-        #   light: "assets/tools/sample-light.png"
-        #   dark: "assets/tools/sample-dark.png"
         subtitle: "Start using Homer in a few minutes"
         tag: "setup"
         url: "https://github.com/homer-dashboard/homer?tab=readme-ov-file#get-started"
