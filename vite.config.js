@@ -139,6 +139,7 @@ export default defineConfig(({ mode }) => ({
           name: "e2e",
           environment: "node",
           include: ["tests/e2e/**/*.test.js"],
+          setupFiles: ["tests/e2e/setup.js"],
           hookTimeout: 30000,
         },
       },
