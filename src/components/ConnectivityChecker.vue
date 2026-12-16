@@ -56,29 +56,15 @@ export default {
     }
     this.checkOffline();
 
-    document.addEventListener(
-      "visibilitychange",
-      this.handleVisibilityChange,
-      false,
-    );
     window.addEventListener("online", this.checkOffline, false);
     window.addEventListener("offline", this.checkOffline, false);
   },
   beforeUnmount: function () {
     updateScheduler.unregister(this);
-    document.removeEventListener(
-      "visibilitychange",
-      this.handleVisibilityChange,
-    );
     window.removeEventListener("online", this.checkOffline);
     window.removeEventListener("offline", this.checkOffline);
   },
   methods: {
-    handleVisibilityChange: function () {
-      if (document.visibilityState === "visible") {
-        this.checkOffline();
-      }
-    },
     checkOffline: function () {
       const check = ++this.checks;
 

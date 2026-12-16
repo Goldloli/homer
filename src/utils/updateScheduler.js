@@ -88,10 +88,10 @@ class UpdateScheduler {
     }
   }
 
-  processUpdates() {
+  processUpdates(force = false) {
     for (const [, config] of this.registeredComponents) {
       try {
-        if (this.tickCount - config.lastUpdate >= config.interval) {
+        if (force || this.tickCount - config.lastUpdate >= config.interval) {
           config.method.call(config.component);
           config.lastUpdate = this.tickCount;
         }
@@ -111,6 +111,7 @@ if (typeof document !== "undefined") {
     if (document.hidden) {
       updateScheduler.stopGlobalTimer();
     } else if (updateScheduler.registeredComponents.size > 0) {
+      updateScheduler.processUpdates(true);
       updateScheduler.startGlobalTimer();
     }
   });

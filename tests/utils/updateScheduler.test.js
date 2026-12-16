@@ -76,8 +76,9 @@ describe("updateScheduler", () => {
     expect(update).not.toHaveBeenCalled();
 
     setHidden(false);
-    vi.advanceTimersByTime(2000);
     expect(update).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(2000);
+    expect(update).toHaveBeenCalledTimes(2);
   });
 
   it("pauses while the tab is hidden", () => {
@@ -90,7 +91,23 @@ describe("updateScheduler", () => {
     expect(update).toHaveBeenCalledTimes(1);
 
     setHidden(false);
+    expect(update).toHaveBeenCalledTimes(2);
     vi.advanceTimersByTime(1000);
+    expect(update).toHaveBeenCalledTimes(3);
+  });
+
+  it("updates immediately when the tab becomes visible", () => {
+    const update = vi.fn();
+    scheduler.register(component(1), 30000, update);
+    setHidden(true);
+    vi.advanceTimersByTime(5000);
+
+    setHidden(false);
+    expect(update).toHaveBeenCalledTimes(1);
+
+    vi.advanceTimersByTime(29999);
+    expect(update).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(1);
     expect(update).toHaveBeenCalledTimes(2);
   });
 

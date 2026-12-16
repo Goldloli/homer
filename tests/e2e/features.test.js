@@ -166,6 +166,31 @@ describe("features page", () => {
     ).not.toContainEqual(expect.stringMatching(/subscription/i));
   });
 
+  it("refreshes smart cards as soon as the tab becomes visible", async () => {
+    const pings = await page.evaluate(() => {
+      let hidden = true;
+      Object.defineProperty(document, "hidden", {
+        configurable: true,
+        get: () => hidden,
+      });
+      document.dispatchEvent(new Event("visibilitychange"));
+
+      const nativeFetch = window.fetch.bind(window);
+      let calls = 0;
+      window.fetch = (...args) => {
+        const url = new URL(args[0], window.location.href);
+        if (url.pathname === "/dummy-data/ping") calls++;
+        return nativeFetch(...args);
+      };
+      hidden = false;
+      document.dispatchEvent(new Event("visibilitychange"));
+      window.fetch = nativeFetch;
+      return calls;
+    });
+
+    expect(pings).toBe(1);
+  });
+
   it("focuses search on the hotkey and finds cards by keyword", async () => {
     await page.evaluate(() => document.activeElement?.blur());
     await page.keyboard.press("Shift");
