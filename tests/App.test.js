@@ -20,7 +20,11 @@ const serve = (routes) =>
   );
 
 const checkOffline = vi.fn();
-const ConnectivityChecker = { template: "<div />", methods: { checkOffline } };
+const ConnectivityChecker = {
+  template: "<div />",
+  props: ["updateIntervalMs"],
+  methods: { checkOffline },
+};
 
 const mountApp = async () => {
   const wrapper = shallowMount(App, {
@@ -272,5 +276,29 @@ describe("showNavbar", () => {
     const app = await mountApp();
 
     expect(app.vm.showNavbar).toBe(shown);
+  });
+});
+
+describe("connectivityCheck", () => {
+  it.each([
+    ["unset", "title: Home\n", true],
+    ["false", "connectivityCheck: false\n", false],
+    ["an interval", "connectivityCheck: { updateIntervalMs: 0 }\n", true],
+    ["enabled: false", "connectivityCheck: { enabled: false }\n", false],
+  ])("with %s -> %s", async (_, body, shown) => {
+    serve({ [ROOT]: { body } });
+    const app = await mountApp();
+
+    expect(app.vm.connectivityCheck).toBe(shown);
+    expect(app.findComponent(ConnectivityChecker).exists()).toBe(shown);
+  });
+
+  it("passes its interval to the checker", async () => {
+    const body = "connectivityCheck: { updateIntervalMs: 30000 }\n";
+    serve({ [ROOT]: { body } });
+    const app = await mountApp();
+
+    const checker = app.findComponent(ConnectivityChecker);
+    expect(checker.props("updateIntervalMs")).toBe(30000);
   });
 });

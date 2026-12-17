@@ -7,12 +7,15 @@
 
 const TICK_INTERVAL_MS = 1000; // 1 second tick resolution
 const MIN_INTERVAL_MS = TICK_INTERVAL_MS; // Minimum allowed update interval
+const LOG_DELAY_MS = 1000;
 
 class UpdateScheduler {
   constructor() {
     this.registeredComponents = new Map();
     this.globalTimer = null;
     this.tickCount = 0;
+    this.logs = [];
+    this.logTimer = null;
   }
 
   register(component, intervalMs, updateMethod) {
@@ -46,8 +49,8 @@ class UpdateScheduler {
     if (typeof document === "undefined" || !document.hidden) {
       this.startGlobalTimer();
     }
-    console.log(
-      `UpdateScheduler: Registered component with ${intervalSeconds}s interval`,
+    this.log(
+      `Registered ${this.describe(component)} with ${intervalSeconds}s interval`,
     );
   }
 
@@ -56,12 +59,35 @@ class UpdateScheduler {
     const removed = this.registeredComponents.delete(componentId);
 
     if (removed) {
-      console.log("UpdateScheduler: Unregistered component");
+      this.log(`Unregistered ${this.describe(component)}`);
     }
 
     if (this.registeredComponents.size === 0) {
       this.stopGlobalTimer();
     }
+  }
+
+  describe(component) {
+    const type = component.$options?.name ?? "component";
+    const name = component.item?.name;
+    return name && name !== type ? `${type} "${name}"` : type;
+  }
+
+  log(line) {
+    this.logs.push(line);
+    clearTimeout(this.logTimer);
+    this.logTimer = setTimeout(() => this.flushLogs(), LOG_DELAY_MS);
+  }
+
+  flushLogs() {
+    const lines = this.logs.splice(0);
+    if (lines.length === 1) {
+      console.log(`UpdateScheduler: ${lines[0]}`);
+      return;
+    }
+    console.groupCollapsed(`UpdateScheduler: ${lines.length} changes`);
+    lines.forEach((line) => console.log(line));
+    console.groupEnd();
   }
 
   generateComponentId(component) {
