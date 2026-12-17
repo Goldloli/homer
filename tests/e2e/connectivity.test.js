@@ -121,16 +121,58 @@ describe("connectivity check timers", () => {
       .toEqual({ warning: false, cards: 2 });
   });
 
-  it("sends no checks when turned off", async () => {
+  const configure = async (setting) => {
+    await page.unrouteAll({ behavior: "ignoreErrors" });
     await page.route("**/assets/minimal.yml", (route) =>
-      route.fulfill({ body: `${minimal}connectivityCheck: false\n` }),
+      route.fulfill({ body: `${minimal}connectivityCheck: ${setting}\n` }),
     );
-    const sent = checks;
     await page.reload({ waitUntil: "networkidle" });
+  };
+
+  it("checks at the interval it's given", async () => {
+    await configure("{ updateIntervalMs: 30000 }");
+    const sent = checks;
+    await page.clock.runFor(31000);
+    await expect.poll(() => checks).toBe(sent + 1);
+    await page.clock.runFor(30000);
+    await expect.poll(() => checks).toBe(sent + 2);
+  });
+
+  it("checks on no timer with an interval of 0, but still recovers by itself", async () => {
+    await configure("{ updateIntervalMs: 0 }");
+    const sent = checks;
     await page.clock.runFor(180000);
+    expect(checks).toBe(sent);
     await hide(true);
     await hide(false);
-    expect(await dashboard(page)).toEqual({ warning: false, cards: 2 });
-    expect(checks).toBe(sent);
+    await expect.poll(() => checks).toBe(sent + 1);
+
+    await page.route(aliveCheck, (route) => route.abort());
+    await check(page);
+    await expect
+      .poll(() => dashboard(page))
+      .toEqual({ warning: true, cards: 2 });
+    await page.unroute(aliveCheck);
+    await page.clock.runFor(11000);
+    await expect
+      .poll(() => dashboard(page))
+      .toEqual({ warning: false, cards: 2 });
+
+    const recovered = checks;
+    await page.clock.runFor(180000);
+    expect(checks).toBe(recovered);
   });
+
+  it.each(["false", "{ enabled: false }"])(
+    "sends no checks when turned off with %s",
+    async (setting) => {
+      const sent = checks;
+      await configure(setting);
+      await page.clock.runFor(180000);
+      await hide(true);
+      await hide(false);
+      expect(await dashboard(page)).toEqual({ warning: false, cards: 2 });
+      expect(checks).toBe(sent);
+    },
+  );
 });

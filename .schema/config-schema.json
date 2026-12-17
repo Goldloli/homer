@@ -451,7 +451,23 @@
       "format": "integer"
     },
     "connectivityCheck": {
-      "type": "boolean",
+      "anyOf": [
+        { "type": "boolean" },
+        {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "description": "Whether the check runs. Defaults to true."
+            },
+            "updateIntervalMs": {
+              "type": ["integer", "boolean"],
+              "description": "How often to check while online, in milliseconds, minimum 1000. Defaults to 60000. Set to 0 to check only on load, when you come back to the tab and when the network changes."
+            }
+          },
+          "additionalProperties": false
+        }
+      ],
       "description": "# whether you want to display a message when the apps are not accessible anymore (VPN disconnected for example). You should set it to true when using an authentication proxy, it also reloads the page when the check is redirected or answered with a 401 or 403."
     },
     "proxy": {

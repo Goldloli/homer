@@ -59,8 +59,9 @@
     <section id="main-section" class="section">
       <div v-cloak class="container">
         <ConnectivityChecker
-          v-if="config.connectivityCheck"
+          v-if="connectivityCheck"
           ref="checker"
+          :update-interval-ms="config.connectivityCheck.updateIntervalMs"
           @network-status-update="onNetworkStatus"
         />
 
@@ -162,6 +163,12 @@ export default {
     },
     showNavbar: function () {
       return this.config.navbar ?? Boolean(this.config.links);
+    },
+    connectivityCheck: function () {
+      return (
+        this.config.connectivityCheck?.enabled ??
+        Boolean(this.config.connectivityCheck)
+      );
     },
   },
   created: async function () {

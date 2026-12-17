@@ -16,8 +16,12 @@ beforeEach(async () => {
     configurable: true,
     get: () => hidden,
   });
-  vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+  vi.useFakeTimers({
+    toFake: ["setInterval", "clearInterval", "setTimeout", "clearTimeout"],
+  });
   vi.spyOn(console, "log").mockImplementation(() => {});
+  vi.spyOn(console, "groupCollapsed").mockImplementation(() => {});
+  vi.spyOn(console, "groupEnd").mockImplementation(() => {});
   vi.resetModules();
   scheduler = (await import("@/utils/updateScheduler.js")).default;
 });
@@ -122,6 +126,53 @@ describe("updateScheduler", () => {
 
     scheduler.unregister(second);
     expect(scheduler.globalTimer).toBe(null);
+  });
+
+  it("names what it registers and unregisters", () => {
+    const named = (uid, type, name) => ({
+      ...component(uid),
+      $options: { name: type },
+      item: name && { name },
+    });
+    const checker = named(3, "ConnectivityChecker");
+    scheduler.register(named(1, "Ping", "Router"), 30000, vi.fn());
+    scheduler.register(named(2, "Ping", "Ping"), 30000, vi.fn());
+    scheduler.register(checker, 60000, vi.fn());
+    vi.advanceTimersByTime(500);
+    scheduler.register(component(4), 5000, vi.fn());
+    scheduler.unregister(checker);
+    vi.advanceTimersByTime(500);
+    expect(console.groupCollapsed).not.toHaveBeenCalled();
+
+    vi.advanceTimersByTime(500);
+    expect(console.groupCollapsed).toHaveBeenCalledWith(
+      "UpdateScheduler: 5 changes",
+    );
+    expect(console.log.mock.calls.flat()).toEqual([
+      "UpdateScheduler: Global timer started",
+      'Registered Ping "Router" with 30s interval',
+      "Registered Ping with 30s interval",
+      "Registered ConnectivityChecker with 60s interval",
+      "Registered component with 5s interval",
+      "Unregistered ConnectivityChecker",
+    ]);
+    expect(console.groupEnd).toHaveBeenCalledTimes(1);
+  });
+
+  it("logs a lone change on one line, and the timer straight away", () => {
+    scheduler.register(component(1), 1000, vi.fn());
+    expect(console.log.mock.calls).toEqual([
+      ["UpdateScheduler: Global timer started"],
+    ]);
+
+    vi.advanceTimersByTime(1000);
+    setHidden(true);
+    expect(console.log.mock.calls).toEqual([
+      ["UpdateScheduler: Global timer started"],
+      ["UpdateScheduler: Registered component with 1s interval"],
+      ["UpdateScheduler: Global timer stopped"],
+    ]);
+    expect(console.groupCollapsed).not.toHaveBeenCalled();
   });
 
   it("raises an interval below one second to one second", () => {

@@ -30,21 +30,32 @@ import updateScheduler from "@/utils/updateScheduler.js";
 
 export default {
   name: "ConnectivityChecker",
+  props: {
+    updateIntervalMs: {
+      type: [Number, Boolean],
+      default: 60000,
+    },
+  },
   data: function () {
     return {
       offline: false,
       checks: 0,
     };
   },
+  computed: {
+    interval: function () {
+      return this.offline ? 10000 : parseInt(this.updateIntervalMs, 10) || 0;
+    },
+  },
   watch: {
-    offline: {
+    interval: {
       immediate: true,
-      handler: function (offline) {
-        updateScheduler.register(
-          this,
-          offline ? 10000 : 60000,
-          this.checkOffline,
-        );
+      handler: function (interval) {
+        if (interval > 0) {
+          updateScheduler.register(this, interval, this.checkOffline);
+        } else {
+          updateScheduler.unregister(this);
+        }
       },
     },
   },
