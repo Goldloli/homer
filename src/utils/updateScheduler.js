@@ -14,9 +14,10 @@ class UpdateScheduler {
     this.registeredComponents = new Map();
     this.globalTimer = null;
     this.tickCount = 0;
+    this.hiddenAt =
+      typeof document !== "undefined" && document.hidden ? Date.now() : null;
     this.logs = [];
     this.logTimer = null;
-    this.hiddenAt = null;
   }
 
   register(component, intervalMs, updateMethod) {
@@ -96,28 +97,28 @@ class UpdateScheduler {
     return component._uid || component.$.uid;
   }
 
-  startGlobalTimer() {
+  startGlobalTimer(state = "started") {
     if (!this.globalTimer) {
       this.globalTimer = setInterval(() => {
         this.tickCount++;
         this.processUpdates();
       }, TICK_INTERVAL_MS);
 
-      console.log("UpdateScheduler: Global timer started");
+      console.log(`UpdateScheduler: Global timer ${state}`);
     }
   }
 
-  stopGlobalTimer() {
+  stopGlobalTimer(state = "stopped") {
     if (this.globalTimer) {
       clearInterval(this.globalTimer);
       this.globalTimer = null;
-      console.log("UpdateScheduler: Global timer stopped");
+      console.log(`UpdateScheduler: Global timer ${state}`);
     }
   }
 
   pause() {
     this.hiddenAt = Date.now();
-    this.stopGlobalTimer();
+    this.stopGlobalTimer("paused");
   }
 
   resume() {
@@ -129,7 +130,7 @@ class UpdateScheduler {
     }
     if (this.registeredComponents.size > 0) {
       this.processUpdates();
-      this.startGlobalTimer();
+      this.startGlobalTimer("resumed");
     }
   }
 

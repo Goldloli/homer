@@ -77,8 +77,10 @@ describe("updateScheduler", () => {
     expect(update.mock.contexts[0]).toBe(card);
   });
 
-  it("does not start while the tab is hidden", () => {
-    setHidden(true);
+  it("counts the time a background tab spent hidden before it was shown", async () => {
+    hidden = true;
+    vi.resetModules();
+    scheduler = (await import("@/utils/updateScheduler.js")).default;
     const update = vi.fn();
     scheduler.register(component(1), 2000, update);
 
@@ -191,10 +193,12 @@ describe("updateScheduler", () => {
 
     vi.advanceTimersByTime(1000);
     setHidden(true);
+    setHidden(false);
     expect(console.log.mock.calls).toEqual([
       ["UpdateScheduler: Global timer started"],
       ["UpdateScheduler: Registered component with 1s interval"],
-      ["UpdateScheduler: Global timer stopped"],
+      ["UpdateScheduler: Global timer paused"],
+      ["UpdateScheduler: Global timer resumed"],
     ]);
     expect(console.groupCollapsed).not.toHaveBeenCalled();
   });
