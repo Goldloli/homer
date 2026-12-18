@@ -25,7 +25,7 @@
             </div>
             <div v-else-if="item.logo" class="card-icon">
               <figure class="image">
-                <img :src="item.logo" :alt="`${item.name} logo`" />
+                <Logo :src="item.logo" :alt="`${item.name} logo`" />
               </figure>
             </div>
           </slot>
@@ -69,7 +69,7 @@
               <a
                 v-for="(link, linkIndex) in item.quick"
                 :key="linkIndex"
-                :style="link.color ? `background-color:${link.color};` : null"
+                :style="quickLinkStyle(link)"
                 :href="link.url"
                 :target="link.target"
                 rel="noreferrer"
@@ -104,6 +104,8 @@
 
 <script>
 import { capCount } from "@/utils/format.js";
+import Logo from "@/components/Logo.vue";
+import theme from "@/mixins/theme.js";
 
 const isEmpty = (badge) =>
   badge.value === "" ||
@@ -116,6 +118,10 @@ const badgeText = (badge) =>
 
 export default {
   name: "Generic",
+  components: {
+    Logo,
+  },
+  mixins: [theme],
   props: {
     item: Object,
     subtitle: String,
@@ -124,15 +130,23 @@ export default {
   },
   computed: {
     cardStyle() {
-      return this.item.background
-        ? { backgroundColor: this.item.background }
-        : null;
+      const background = this.themeVariant(
+        this.item.background,
+        `${this.item.name} background`,
+      );
+      return background ? { backgroundColor: background } : null;
     },
     visibleBadges() {
       const hidden = this.item.hide || [];
       return (this.badges ?? [])
         .filter((badge) => !hidden.includes(badge.key) && !isEmpty(badge))
         .map((badge) => ({ ...badge, text: badgeText(badge) }));
+    },
+  },
+  methods: {
+    quickLinkStyle(link) {
+      const color = this.themeVariant(link.color, `${link.name} color`);
+      return color ? `background-color:${color};` : null;
     },
   },
 };
