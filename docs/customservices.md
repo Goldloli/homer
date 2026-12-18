@@ -37,6 +37,7 @@ Available services are located in `src/components/`:
 - [Mealie](#mealie)
 - [Medusa](#medusa)
 - [Memos](#memos)
+- [Minecraft](#minecraft)
 - [Miniflux](#miniflux)
 - [Mylar](#mylar)
 - [Navidrome](#navidrome)
@@ -501,6 +502,21 @@ Displays the number of memos and the version of a [Memos](https://usememos.com/)
 Requires Memos 26.10 or later. Older versions use a different API, and the card shows them as offline.
 
 **Access Token**: without `apikey`, a private instance shows online with its version, just without a count. The badge counts the token user's own memos (comments aren't counted). To get a token, create one in Memos under Settings > My Account > Access Tokens. Hiding `memos` skips the memo request entirely, leaving a version-only card that needs no token.
+
+## Minecraft
+
+Displays the status of a Minecraft server, with its player count, software, version and icon, using the [mcsrvstat.us](https://mcsrvstat.us/) API.
+
+```yaml
+- name: "Minecraft"
+  type: "Minecraft"
+  logo: "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/minecraft.svg"
+  host: "mc.example.com" # The address you join with in Minecraft.
+  url: https://my-service.url # Optional: the card's link, such as the server's website or a dashboard like Plan.
+  useServerIcon: true # Optional: set to false to keep `logo` instead of the server's own icon.
+```
+
+The card sends the server address to mcsrvstat.us, a third-party service that caches each result for 5 minutes. It ignores `proxy`, `headers` and `useCredentials`, which a public API rejects. For a Bedrock server, set `endpoint: https://api.mcsrvstat.us/bedrock/3`; any other API that answers in the same format works too. Player counts are the ones the server reports, so some large networks show unusual numbers.
 
 ## Mylar
 
