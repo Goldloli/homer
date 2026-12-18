@@ -4,7 +4,7 @@ import { base, dashboard, open } from "./helpers.js";
 
 const aliveCheck = (url) => url.searchParams.has("t");
 const check = (page) =>
-  page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  page.evaluate(() => window.dispatchEvent(new Event("online")));
 
 describe("connectivity check", () => {
   let page, requests;
@@ -96,7 +96,7 @@ describe("connectivity check timers", () => {
       document.dispatchEvent(new Event("visibilitychange"));
     }, hidden);
 
-  it("checks every minute while the tab is visible, and not while it's hidden", async () => {
+  it("checks every minute while the tab is visible, and on return once a minute has passed", async () => {
     expect(checks).toBe(1);
     await page.clock.runFor(61000);
     await expect.poll(() => checks).toBe(2);
@@ -105,6 +105,17 @@ describe("connectivity check timers", () => {
     expect(checks).toBe(2);
     await hide(false);
     await expect.poll(() => checks).toBe(3);
+  });
+
+  it("keeps its schedule when the tab is only hidden briefly", async () => {
+    const sent = checks;
+    await hide(true);
+    await page.clock.runFor(20000);
+    await hide(false);
+    await page.clock.runFor(30000);
+    expect(checks).toBe(sent);
+    await page.clock.runFor(11000);
+    await expect.poll(() => checks).toBe(sent + 1);
   });
 
   it("gives up on a check after 10 seconds, then checks every 10 seconds until Homer answers", async () => {
@@ -138,14 +149,14 @@ describe("connectivity check timers", () => {
     await expect.poll(() => checks).toBe(sent + 2);
   });
 
-  it("checks on no timer with an interval of 0, but still recovers by itself", async () => {
+  it("sends no timed checks with an interval of 0, but still recovers by itself", async () => {
     await configure("{ updateIntervalMs: 0 }");
     const sent = checks;
     await page.clock.runFor(180000);
-    expect(checks).toBe(sent);
     await hide(true);
+    await page.clock.runFor(180000);
     await hide(false);
-    await expect.poll(() => checks).toBe(sent + 1);
+    expect(checks).toBe(sent);
 
     await page.route(aliveCheck, (route) => route.abort());
     await check(page);

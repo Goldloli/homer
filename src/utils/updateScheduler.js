@@ -19,13 +19,13 @@ class UpdateScheduler {
     this.hiddenAt = null;
   }
 
-  register(component, intervalMs, updateMethod, refreshOnVisible = false) {
-    if (!component || !updateMethod || (intervalMs <= 0 && !refreshOnVisible)) {
+  register(component, intervalMs, updateMethod) {
+    if (!component || !updateMethod || intervalMs <= 0) {
       console.warn("UpdateScheduler: Invalid registration parameters");
       return;
     }
 
-    if (intervalMs > 0 && intervalMs < MIN_INTERVAL_MS) {
+    if (intervalMs < MIN_INTERVAL_MS) {
       console.warn(
         `UpdateScheduler: Interval ${intervalMs}ms is below minimum. Adjusting to ${MIN_INTERVAL_MS}ms`,
       );
@@ -44,17 +44,11 @@ class UpdateScheduler {
       component,
       interval: intervalSeconds,
       method: updateMethod,
-      refreshOnVisible,
       lastUpdate: this.tickCount,
     });
 
-    if (
-      intervalSeconds > 0 &&
-      (typeof document === "undefined" || !document.hidden)
-    ) {
+    if (typeof document === "undefined" || !document.hidden) {
       this.startGlobalTimer();
-    } else if (!this.hasScheduledUpdates()) {
-      this.stopGlobalTimer();
     }
     this.log(
       `Registered ${this.describe(component)} with ${intervalSeconds}s interval`,
@@ -69,15 +63,9 @@ class UpdateScheduler {
       this.log(`Unregistered ${this.describe(component)}`);
     }
 
-    if (!this.hasScheduledUpdates()) {
+    if (this.registeredComponents.size === 0) {
       this.stopGlobalTimer();
     }
-  }
-
-  hasScheduledUpdates() {
-    return [...this.registeredComponents.values()].some(
-      (config) => config.interval > 0,
-    );
   }
 
   describe(component) {
@@ -140,38 +128,21 @@ class UpdateScheduler {
       this.hiddenAt = null;
     }
     if (this.registeredComponents.size > 0) {
-      const updated = this.processUpdates();
-      for (const [, config] of this.registeredComponents) {
-        if (config.refreshOnVisible && !updated.has(config)) {
-          this.update(config);
-        }
-      }
-      if (this.hasScheduledUpdates()) {
-        this.startGlobalTimer();
-      }
+      this.processUpdates();
+      this.startGlobalTimer();
     }
   }
 
   processUpdates() {
-    const updated = new Set();
     for (const [, config] of this.registeredComponents) {
-      if (
-        config.interval > 0 &&
-        this.tickCount - config.lastUpdate >= config.interval
-      ) {
-        updated.add(config);
-        this.update(config);
+      try {
+        if (this.tickCount - config.lastUpdate >= config.interval) {
+          config.method.call(config.component);
+          config.lastUpdate = this.tickCount;
+        }
+      } catch (error) {
+        console.error("UpdateScheduler: Error during component update:", error);
       }
-    }
-    return updated;
-  }
-
-  update(config) {
-    try {
-      config.method.call(config.component);
-      config.lastUpdate = this.tickCount;
-    } catch (error) {
-      console.error("UpdateScheduler: Error during component update:", error);
     }
   }
 }

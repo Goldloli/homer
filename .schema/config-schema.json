@@ -462,7 +462,7 @@
             },
             "updateIntervalMs": {
               "type": ["integer", "boolean"],
-              "description": "How often to check while online, in milliseconds, minimum 1000. Defaults to 60000. Set to 0 to check only on load, when you come back to the tab and when the network changes."
+              "description": "How often to check while online, in milliseconds, minimum 1000. Defaults to 60000. Set to 0 to check only on load, when the network changes and on retry."
             }
           },
           "additionalProperties": false

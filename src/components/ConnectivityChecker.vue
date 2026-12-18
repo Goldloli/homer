@@ -51,7 +51,11 @@ export default {
     interval: {
       immediate: true,
       handler: function (interval) {
-        updateScheduler.register(this, interval, this.checkOffline, true);
+        if (interval > 0) {
+          updateScheduler.register(this, interval, this.checkOffline);
+        } else {
+          updateScheduler.unregister(this);
+        }
       },
     },
   },

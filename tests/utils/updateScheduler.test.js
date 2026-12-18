@@ -139,38 +139,6 @@ describe("updateScheduler", () => {
     expect(update).toHaveBeenCalledTimes(1);
   });
 
-  it("checks connectivity on return without forcing or duplicating cards", () => {
-    const card = vi.fn();
-    const connectivity = vi.fn();
-    scheduler.register(component(1), 30000, card);
-    scheduler.register(component(2), 30000, connectivity, true);
-
-    setHidden(true);
-    vi.advanceTimersByTime(500);
-    setHidden(false);
-    expect(card).not.toHaveBeenCalled();
-    expect(connectivity).toHaveBeenCalledTimes(1);
-
-    setHidden(true);
-    vi.advanceTimersByTime(30000);
-    setHidden(false);
-    expect(card).toHaveBeenCalledTimes(1);
-    expect(connectivity).toHaveBeenCalledTimes(2);
-  });
-
-  it("supports visibility-only connectivity checks", () => {
-    const update = vi.fn();
-    scheduler.register(component(1), 0, update, true);
-    expect(scheduler.globalTimer).toBe(null);
-
-    vi.advanceTimersByTime(5000);
-    expect(update).not.toHaveBeenCalled();
-    setHidden(true);
-    setHidden(false);
-    expect(update).toHaveBeenCalledTimes(1);
-    expect(scheduler.globalTimer).toBe(null);
-  });
-
   it("stops the timer when the last component leaves", () => {
     const first = component(1);
     const second = component(2);
