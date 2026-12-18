@@ -120,6 +120,46 @@ describe("features page", () => {
     });
   });
 
+  it("switches logos and colours with the theme", async () => {
+    const DARK = {
+      dark: true,
+      logo: "assets/tools/sample2.png",
+      background: "rgb(91, 63, 140)",
+      quickLink: "rgb(232, 240, 254)",
+    };
+    const LIGHT = {
+      dark: false,
+      logo: "assets/tools/sample.png",
+      background: "rgb(138, 107, 194)",
+      quickLink: "rgb(210, 227, 252)",
+    };
+    const looks = () =>
+      page.evaluate(() => {
+        const card = (name) =>
+          [...document.querySelectorAll(".card")].find(
+            (element) =>
+              element.querySelector(".title")?.textContent.trim() === name,
+          );
+        const bookmark = card("Bookmark");
+        const wiki = bookmark.querySelector(".quicklinks a");
+        return {
+          dark: document.querySelector("#app").classList.contains("dark"),
+          logo: bookmark.querySelector("img").getAttribute("src"),
+          background: card("Styled card").style.backgroundColor,
+          quickLink: wiki.style.backgroundColor,
+        };
+      });
+    const toggle = () => page.click('[aria-label="Toggle dark mode"]');
+
+    expect(await looks()).toEqual(DARK);
+    await toggle();
+    expect(await looks()).toEqual(LIGHT);
+    await toggle();
+    await toggle();
+    expect(await looks()).toEqual(DARK);
+    await page.waitForFunction(() => document.getAnimations().length === 0);
+  });
+
   it("shows the current theme in the ThemeChooser, in the theme's text colour", async () => {
     expect(
       await page.evaluate(() => {

@@ -130,6 +130,21 @@
       },
       "required": ["search"]
     },
+    "ThemeVariant": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "light": {
+          "type": "string",
+          "description": "Value for the light theme"
+        },
+        "dark": {
+          "type": "string",
+          "description": "Value for the dark theme"
+        }
+      }
+    },
     "Link": {
       "type": "object",
       "additionalProperties": false,
@@ -240,7 +255,10 @@
           "description": "Fontawesome icon for the service"
         },
         "logo": {
-          "type": "string",
+          "anyOf": [
+            { "type": "string" },
+            { "$ref": "#/definitions/ThemeVariant" }
+          ],
           "description": "A path to an image can also be provided. Note that icon take precedence if both icon and logo are set."
         },
         "class": {
@@ -265,7 +283,10 @@
           "type": "string"
         },
         "logo": {
-          "type": "string",
+          "anyOf": [
+            { "type": "string" },
+            { "$ref": "#/definitions/ThemeVariant" }
+          ],
           "description": "Path to a logo. Alternatively a fa icon can be provided"
         },
         "icon": {
@@ -304,7 +325,10 @@
           "description": "Optional css class to add on the item, useful with a custom stylesheet. Example 'highlight-purple'"
         },
         "background": {
-          "type": "string",
+          "anyOf": [
+            { "type": "string" },
+            { "$ref": "#/definitions/ThemeVariant" }
+          ],
           "description": "Optional color for the card, to set it directly without a custom stylesheet"
         },
         "quick": {
@@ -367,7 +391,10 @@
           "description": "html tag target attribute like _blank for a new page"
         },
         "color": {
-          "type": "string",
+          "anyOf": [
+            { "type": "string" },
+            { "$ref": "#/definitions/ThemeVariant" }
+          ],
           "description": "Optional background color for the pill"
         }
       },
@@ -411,7 +438,7 @@
       "description": "Title of the document. When not filled, title (and subtitle will be used)"
     },
     "logo": {
-      "type": "string",
+      "anyOf": [{ "type": "string" }, { "$ref": "#/definitions/ThemeVariant" }],
       "description": "Path to logo image"
     },
     "icon": {

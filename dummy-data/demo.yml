@@ -71,6 +71,11 @@ services:
         icon: "fas fa-music"
         endpoint: "/dummy-data/navidrome"
         apikey: "demo"
+      - name: "Minecraft"
+        type: "Minecraft"
+        icon: "fas fa-cube"
+        endpoint: "/dummy-data/minecraft"
+        host: "mc.example.com"
   - name: "Downloads"
     icon: "fas fa-download"
     items:
