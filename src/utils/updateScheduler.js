@@ -16,15 +16,16 @@ class UpdateScheduler {
     this.tickCount = 0;
     this.logs = [];
     this.logTimer = null;
+    this.hiddenAt = null;
   }
 
-  register(component, intervalMs, updateMethod) {
-    if (!component || !updateMethod || intervalMs <= 0) {
+  register(component, intervalMs, updateMethod, refreshOnVisible = false) {
+    if (!component || !updateMethod || (intervalMs <= 0 && !refreshOnVisible)) {
       console.warn("UpdateScheduler: Invalid registration parameters");
       return;
     }
 
-    if (intervalMs < MIN_INTERVAL_MS) {
+    if (intervalMs > 0 && intervalMs < MIN_INTERVAL_MS) {
       console.warn(
         `UpdateScheduler: Interval ${intervalMs}ms is below minimum. Adjusting to ${MIN_INTERVAL_MS}ms`,
       );
@@ -43,11 +44,17 @@ class UpdateScheduler {
       component,
       interval: intervalSeconds,
       method: updateMethod,
+      refreshOnVisible,
       lastUpdate: this.tickCount,
     });
 
-    if (typeof document === "undefined" || !document.hidden) {
+    if (
+      intervalSeconds > 0 &&
+      (typeof document === "undefined" || !document.hidden)
+    ) {
       this.startGlobalTimer();
+    } else if (!this.hasScheduledUpdates()) {
+      this.stopGlobalTimer();
     }
     this.log(
       `Registered ${this.describe(component)} with ${intervalSeconds}s interval`,
@@ -62,9 +69,15 @@ class UpdateScheduler {
       this.log(`Unregistered ${this.describe(component)}`);
     }
 
-    if (this.registeredComponents.size === 0) {
+    if (!this.hasScheduledUpdates()) {
       this.stopGlobalTimer();
     }
+  }
+
+  hasScheduledUpdates() {
+    return [...this.registeredComponents.values()].some(
+      (config) => config.interval > 0,
+    );
   }
 
   describe(component) {
@@ -114,16 +127,51 @@ class UpdateScheduler {
     }
   }
 
-  processUpdates(force = false) {
-    for (const [, config] of this.registeredComponents) {
-      try {
-        if (force || this.tickCount - config.lastUpdate >= config.interval) {
-          config.method.call(config.component);
-          config.lastUpdate = this.tickCount;
+  pause() {
+    this.hiddenAt = Date.now();
+    this.stopGlobalTimer();
+  }
+
+  resume() {
+    if (this.hiddenAt !== null) {
+      this.tickCount += Math.floor(
+        (Date.now() - this.hiddenAt) / TICK_INTERVAL_MS,
+      );
+      this.hiddenAt = null;
+    }
+    if (this.registeredComponents.size > 0) {
+      const updated = this.processUpdates();
+      for (const [, config] of this.registeredComponents) {
+        if (config.refreshOnVisible && !updated.has(config)) {
+          this.update(config);
         }
-      } catch (error) {
-        console.error("UpdateScheduler: Error during component update:", error);
       }
+      if (this.hasScheduledUpdates()) {
+        this.startGlobalTimer();
+      }
+    }
+  }
+
+  processUpdates() {
+    const updated = new Set();
+    for (const [, config] of this.registeredComponents) {
+      if (
+        config.interval > 0 &&
+        this.tickCount - config.lastUpdate >= config.interval
+      ) {
+        updated.add(config);
+        this.update(config);
+      }
+    }
+    return updated;
+  }
+
+  update(config) {
+    try {
+      config.method.call(config.component);
+      config.lastUpdate = this.tickCount;
+    } catch (error) {
+      console.error("UpdateScheduler: Error during component update:", error);
     }
   }
 }
@@ -135,10 +183,9 @@ const updateScheduler = new UpdateScheduler();
 if (typeof document !== "undefined") {
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
-      updateScheduler.stopGlobalTimer();
-    } else if (updateScheduler.registeredComponents.size > 0) {
-      updateScheduler.processUpdates(true);
-      updateScheduler.startGlobalTimer();
+      updateScheduler.pause();
+    } else {
+      updateScheduler.resume();
     }
   });
 }

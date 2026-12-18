@@ -166,7 +166,7 @@ describe("features page", () => {
     ).not.toContainEqual(expect.stringMatching(/subscription/i));
   });
 
-  it("refreshes smart cards as soon as the tab becomes visible", async () => {
+  it("doesn't refresh smart cards on a quick return to the tab", async () => {
     const pings = await page.evaluate(() => {
       let hidden = true;
       Object.defineProperty(document, "hidden", {
@@ -188,7 +188,7 @@ describe("features page", () => {
       return calls;
     });
 
-    expect(pings).toBe(1);
+    expect(pings).toBe(0);
   });
 
   it("focuses search on the hotkey and finds cards by keyword", async () => {

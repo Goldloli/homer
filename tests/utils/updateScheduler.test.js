@@ -17,7 +17,13 @@ beforeEach(async () => {
     get: () => hidden,
   });
   vi.useFakeTimers({
-    toFake: ["setInterval", "clearInterval", "setTimeout", "clearTimeout"],
+    toFake: [
+      "setInterval",
+      "clearInterval",
+      "setTimeout",
+      "clearTimeout",
+      "Date",
+    ],
   });
   vi.spyOn(console, "log").mockImplementation(() => {});
   vi.spyOn(console, "groupCollapsed").mockImplementation(() => {});
@@ -72,7 +78,7 @@ describe("updateScheduler", () => {
   });
 
   it("does not start while the tab is hidden", () => {
-    hidden = true;
+    setHidden(true);
     const update = vi.fn();
     scheduler.register(component(1), 2000, update);
 
@@ -100,19 +106,69 @@ describe("updateScheduler", () => {
     expect(update).toHaveBeenCalledTimes(3);
   });
 
-  it("updates immediately when the tab becomes visible", () => {
-    const update = vi.fn();
-    scheduler.register(component(1), 30000, update);
-    setHidden(true);
+  it("on return, updates what is due and keeps the schedule of the rest", () => {
+    const due = vi.fn();
+    const later = vi.fn();
+    scheduler.register(component(1), 10000, due);
+    scheduler.register(component(2), 30000, later);
     vi.advanceTimersByTime(5000);
 
+    setHidden(true);
+    vi.advanceTimersByTime(15000);
+    setHidden(false);
+    expect(due).toHaveBeenCalledTimes(1);
+    expect(later).not.toHaveBeenCalled();
+
+    vi.advanceTimersByTime(9000);
+    expect(later).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1000);
+    expect(later).toHaveBeenCalledTimes(1);
+  });
+
+  it("updates nothing extra when the tab is only hidden briefly", () => {
+    const update = vi.fn();
+    scheduler.register(component(1), 3000, update);
+    vi.advanceTimersByTime(1000);
+
+    setHidden(true);
+    vi.advanceTimersByTime(500);
+    setHidden(false);
+    expect(update).not.toHaveBeenCalled();
+
+    vi.advanceTimersByTime(2000);
+    expect(update).toHaveBeenCalledTimes(1);
+  });
+
+  it("checks connectivity on return without forcing or duplicating cards", () => {
+    const card = vi.fn();
+    const connectivity = vi.fn();
+    scheduler.register(component(1), 30000, card);
+    scheduler.register(component(2), 30000, connectivity, true);
+
+    setHidden(true);
+    vi.advanceTimersByTime(500);
+    setHidden(false);
+    expect(card).not.toHaveBeenCalled();
+    expect(connectivity).toHaveBeenCalledTimes(1);
+
+    setHidden(true);
+    vi.advanceTimersByTime(30000);
+    setHidden(false);
+    expect(card).toHaveBeenCalledTimes(1);
+    expect(connectivity).toHaveBeenCalledTimes(2);
+  });
+
+  it("supports visibility-only connectivity checks", () => {
+    const update = vi.fn();
+    scheduler.register(component(1), 0, update, true);
+    expect(scheduler.globalTimer).toBe(null);
+
+    vi.advanceTimersByTime(5000);
+    expect(update).not.toHaveBeenCalled();
+    setHidden(true);
     setHidden(false);
     expect(update).toHaveBeenCalledTimes(1);
-
-    vi.advanceTimersByTime(29999);
-    expect(update).toHaveBeenCalledTimes(1);
-    vi.advanceTimersByTime(1);
-    expect(update).toHaveBeenCalledTimes(2);
+    expect(scheduler.globalTimer).toBe(null);
   });
 
   it("stops the timer when the last component leaves", () => {
